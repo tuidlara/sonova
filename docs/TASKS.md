@@ -90,10 +90,10 @@ Status: In progress
 - [x] Connect audio data to fluid movement.
 
 ### TUNNEL
-- [ ] Create the infinite tunnel environment.
-- [ ] Implement geometric structures and perspective.
-- [ ] Add dynamic lighting and movement.
-- [ ] Connect audio energy to speed and visual intensity.
+- [x] Create the infinite tunnel environment.
+- [x] Implement geometric structures and perspective.
+- [x] Add dynamic lighting and movement.
+- [x] Connect audio energy to speed and visual intensity.
 
 ### PULSE
 - [ ] Create concentric rings and geometric structures.
@@ -108,7 +108,7 @@ All four universes work independently and react to the same audio engine.
 
 Status: Partially complete
 
-- [x] Implement universe selection (Ambiente, Galaxy and Fluid).
+- [x] Implement universe selection (Ambiente, Galaxy, Fluid and Tunnel).
 - [x] Add smooth transitions between Ambiente, Galaxy and Fluid.
 - [ ] Implement intensity control.
 - [ ] Implement audio sensitivity control.
@@ -126,6 +126,9 @@ Status: Not started
 
 - [ ] Refine interface spacing and typography.
 - [ ] Improve transitions and micro-interactions.
+- [ ] Prevent Ambiente from briefly appearing while another universe loads during a switch.
+- [ ] Investigate jagged edges in Fluid reflections.
+- [ ] Replace the static Ambiente artwork with an animated, music-reactive procedural experience.
 - [ ] Optimize 3D rendering.
 - [ ] Test different audio files and formats.
 - [ ] Test responsive layouts.

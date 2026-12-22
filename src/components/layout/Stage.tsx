@@ -2,10 +2,13 @@ import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from '
 import type { AudioLevels } from '../../audio/audioTypes'
 import artwork from '../../assets/ambient.webp'
 
-const GalaxyCanvas = lazy(() => import('../../visualizers/galaxy/GalaxyCanvas'))
-const FluidCanvas = lazy(() => import('../../visualizers/fluid/FluidCanvas'))
+const scenes = {
+  Galaxy: lazy(() => import('../../visualizers/galaxy/GalaxyCanvas')),
+  Fluid: lazy(() => import('../../visualizers/fluid/FluidCanvas')),
+  Tunnel: lazy(() => import('../../visualizers/tunnel/TunnelCanvas')),
+}
 
-export type Universe = 'Ambiente' | 'Galaxy' | 'Fluid'
+export type Universe = 'Ambiente' | keyof typeof scenes
 
 type Props = {
   universe: Universe
@@ -21,8 +24,8 @@ class SceneBoundary extends Component<{ children: ReactNode; onFailure: () => vo
   render() { return this.state.failed ? null : this.props.children }
 }
 
-function SceneLayer({ universe, name, readLevels, onFailure }: Omit<Props, 'brightness'> & { name: Exclude<Universe, 'Ambiente'> }) {
-  const Scene = name === 'Galaxy' ? GalaxyCanvas : FluidCanvas
+function SceneLayer({ universe, name, readLevels, onFailure }: Omit<Props, 'brightness'> & { name: keyof typeof scenes }) {
+  const Scene = scenes[name]
   const active = universe === name
   const [ready, setReady] = useState(false)
   const visible = ready && active
@@ -60,6 +63,7 @@ export function Stage({ brightness, ...props }: Props) {
       <img src={artwork} alt="" fetchPriority="high" />
       <SceneLayer name="Galaxy" {...props} />
       <SceneLayer name="Fluid" {...props} />
+      <SceneLayer name="Tunnel" {...props} />
     </div>
   )
 }
