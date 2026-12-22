@@ -23,7 +23,7 @@ body {
   position: relative;
 }
 
-main { flex: 1; min-height: 120px; }
+main { flex: 1; min-height: 120px; pointer-events: none; }
 
 .stage {
   position: absolute;
@@ -85,3 +85,40 @@ button:enabled:active { transform: scale(.96); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+.scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 750ms cubic-bezier(.35,0,.25,1);
+}
+.scene.is-visible { opacity: 1; pointer-events: auto; }
+.scene canvas { touch-action: none; cursor: grab; }
+.scene canvas:active { cursor: grabbing; }
+main .notice { pointer-events: auto; }
+main .notice button { display: block; color: var(--accent); }
+.scene-loading {
+  position: absolute;
+  top: calc(var(--edge) + 64px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 30px;
+  background: var(--glass);
+  font-size: var(--small);
+  white-space: nowrap;
+  animation: reveal var(--ease);
+}
+.scene-loading::before {
+  content: '';
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 10px;
+  border: 1.5px solid var(--accent);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(1turn); } }

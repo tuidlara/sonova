@@ -2,7 +2,7 @@
 
 ## Project Status
 
-Current phase: Phase 3 — Real-Time Audio Engine (complete)
+Current phase: Phase 4 — GALAXY Visualization (complete)
 
 Overall status: In progress
 
@@ -62,16 +62,19 @@ The application can analyze audio in real time and provide stable frequency data
 
 ## Phase 4 — GALAXY Visualization
 
-Status: Not started
+Status: Complete
 
-- [ ] Create the GALAXY 3D environment.
-- [ ] Implement the central energy core.
-- [ ] Implement orbital particle systems.
-- [ ] Add atmospheric lighting and depth.
-- [ ] Connect bass energy to core movement and expansion.
-- [ ] Connect high frequencies to particle behavior.
-- [ ] Connect overall energy to environmental intensity.
-- [ ] Optimize rendering performance.
+- [x] Create the GALAXY 3D environment.
+- [x] Implement the central energy core.
+- [x] Implement orbital particle systems.
+- [x] Add atmospheric lighting and depth.
+- [x] Connect bass energy to core movement and expansion.
+- [x] Connect mid-range energy to spiral deformation and particle turbulence.
+- [x] Connect high frequencies to particle behavior.
+- [x] Connect overall energy to environmental intensity.
+- [x] Optimize rendering performance.
+- [x] Add smooth camera orbit, drag, wheel and pinch controls.
+- [x] Test procedural generation, audio response, camera limits and adaptive rendering.
 
 **Completion criteria:**
 A complete 3D GALAXY environment reacts visibly and smoothly to music.
@@ -105,8 +108,8 @@ All four universes work independently and react to the same audio engine.
 
 Status: Partially complete
 
-- [ ] Implement universe selection.
-- [ ] Add smooth transitions between universes.
+- [x] Implement universe selection (Ambiente and Galaxy).
+- [x] Add smooth transitions between Ambiente and Galaxy.
 - [ ] Implement intensity control.
 - [ ] Implement audio sensitivity control.
 - [ ] Implement particle density control.
@@ -165,4 +168,4 @@ The project is publicly accessible, documented and ready for portfolio presentat
 
 Build the initial application, upload a local audio file, play it and visualize its frequencies in the GALAXY environment.
 
-Target: First functional audiovisual experience.
+Target: First functional audiovisual experience (complete).

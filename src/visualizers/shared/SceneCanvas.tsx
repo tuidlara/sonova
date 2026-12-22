@@ -1,10 +1,23 @@
 import type { ReactNode } from 'react'
 import { Canvas } from '@react-three/fiber'
 
-export default function SceneCanvas({ children }: { children: ReactNode }) {
+type Props = { children: ReactNode; fov: number; onFailure: () => void }
+
+export default function SceneCanvas({ children, fov, onFailure }: Props) {
   return (
-    <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0, 5], fov: 45 }}
-      gl={{ alpha: true, antialias: true }}>
+    <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0, 5], fov }}
+      gl={{ alpha: false, antialias: false, powerPreference: 'high-performance' }}
+      onCreated={({ gl }) => {
+        const canvas = gl.domElement
+        canvas.addEventListener('webglcontextlost', () => {
+          if (canvas.isConnected) onFailure()
+        }, { once: true })
+        gl.debug.onShaderError = (context, program, vertex, fragment) => {
+          console.error(context.getProgramInfoLog(program),
+            context.getShaderInfoLog(vertex), context.getShaderInfoLog(fragment))
+          onFailure()
+        }
+      }}>
       {children}
     </Canvas>
   )
