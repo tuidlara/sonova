@@ -2,7 +2,7 @@
 
 ## Project Status
 
-Current phase: Phase 4 — GALAXY Visualization (complete)
+Current phase: Phase 5 — Additional Universes (in progress)
 
 Overall status: In progress
 
@@ -81,13 +81,13 @@ A complete 3D GALAXY environment reacts visibly and smoothly to music.
 
 ## Phase 5 — Additional Universes
 
-Status: Not started
+Status: In progress
 
 ### FLUID
-- [ ] Create the fluid environment.
-- [ ] Implement organic geometry and deformation.
-- [ ] Add reflective and iridescent materials.
-- [ ] Connect audio data to fluid movement.
+- [x] Create the fluid environment.
+- [x] Implement organic geometry and deformation.
+- [x] Add reflective and iridescent materials.
+- [x] Connect audio data to fluid movement.
 
 ### TUNNEL
 - [ ] Create the infinite tunnel environment.
@@ -108,8 +108,8 @@ All four universes work independently and react to the same audio engine.
 
 Status: Partially complete
 
-- [x] Implement universe selection (Ambiente and Galaxy).
-- [x] Add smooth transitions between Ambiente and Galaxy.
+- [x] Implement universe selection (Ambiente, Galaxy and Fluid).
+- [x] Add smooth transitions between Ambiente, Galaxy and Fluid.
 - [ ] Implement intensity control.
 - [ ] Implement audio sensitivity control.
 - [ ] Implement particle density control.

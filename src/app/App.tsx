@@ -32,7 +32,7 @@ export function App() {
           onFailure={() => { setUniverse('Ambiente'); setSceneError(true) }} />
         {sceneError && (
           <div className="notice" role="alert">
-            Não foi possível abrir o Galaxy. Verifique o suporte a WebGL 2.
+            Não foi possível abrir este universo. Verifique o suporte a WebGL 2.
             <button onClick={() => setSceneError(false)}>Fechar</button>
           </div>
         )}

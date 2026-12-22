@@ -3,8 +3,9 @@ import type { AudioLevels } from '../../audio/audioTypes'
 import artwork from '../../assets/ambient.webp'
 
 const GalaxyCanvas = lazy(() => import('../../visualizers/galaxy/GalaxyCanvas'))
+const FluidCanvas = lazy(() => import('../../visualizers/fluid/FluidCanvas'))
 
-export type Universe = 'Ambiente' | 'Galaxy'
+export type Universe = 'Ambiente' | 'Galaxy' | 'Fluid'
 
 type Props = {
   universe: Universe
@@ -20,13 +21,14 @@ class SceneBoundary extends Component<{ children: ReactNode; onFailure: () => vo
   render() { return this.state.failed ? null : this.props.children }
 }
 
-export function Stage({ universe, brightness, readLevels, onFailure }: Props) {
-  const active = universe === 'Galaxy'
+function SceneLayer({ universe, name, readLevels, onFailure }: Omit<Props, 'brightness'> & { name: Exclude<Universe, 'Ambiente'> }) {
+  const Scene = name === 'Galaxy' ? GalaxyCanvas : FluidCanvas
+  const active = universe === name
   const [ready, setReady] = useState(false)
   const visible = ready && active
   function fail() {
     setReady(false)
-    onFailure()
+    if (active) onFailure()
   }
 
   useEffect(() => {
@@ -38,19 +40,26 @@ export function Stage({ universe, brightness, readLevels, onFailure }: Props) {
 
   return (
     <>
-      <div className="stage" style={{ opacity: brightness / 100 }} aria-hidden="true">
-        <img src={artwork} alt="" fetchPriority="high" />
-        {(active || ready) && (
-          <div className={visible ? 'scene is-visible' : 'scene'}>
-            <SceneBoundary onFailure={fail}>
-              <Suspense fallback={null}>
-                <GalaxyCanvas readLevels={readLevels} onReady={() => setReady(true)} onFailure={fail} />
-              </Suspense>
-            </SceneBoundary>
-          </div>
-        )}
-      </div>
-      {active && !ready && <div role="status" className="scene-loading">Carregando Galaxy</div>}
+      {(active || ready) && (
+        <div aria-hidden="true" className={visible ? 'scene is-visible' : 'scene'}>
+          <SceneBoundary onFailure={fail}>
+            <Suspense fallback={null}>
+              <Scene readLevels={readLevels} onReady={() => setReady(true)} onFailure={fail} />
+            </Suspense>
+          </SceneBoundary>
+        </div>
+      )}
+      {active && !ready && <div role="status" className="scene-loading">Carregando {name}</div>}
     </>
+  )
+}
+
+export function Stage({ brightness, ...props }: Props) {
+  return (
+    <div className="stage" style={{ opacity: brightness / 100 }}>
+      <img src={artwork} alt="" fetchPriority="high" />
+      <SceneLayer name="Galaxy" {...props} />
+      <SceneLayer name="Fluid" {...props} />
+    </div>
   )
 }

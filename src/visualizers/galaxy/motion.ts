@@ -1,9 +1,7 @@
 import type { AudioLevels } from '../../audio/audioTypes.ts'
 import { galaxy } from './config.ts'
 
-export const clamp = (v: number, low: number, high: number) => Math.max(low, Math.min(high, v))
-export const damp = (v: number, target: number, rate: number, dt: number) =>
-  v + (target - v) * (1 - Math.exp(-rate * dt))
+import { damp } from '../shared/math.ts'
 
 function response(input: number, sensitivity: number) {
   const v = Math.max(0, input - 0.015) * sensitivity

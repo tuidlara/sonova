@@ -1,67 +1,27 @@
 import type { Camera } from 'three'
 import { galaxy } from './config.ts'
-import { clamp, damp } from './motion.ts'
+import { clamp, damp } from '../shared/math.ts'
+import { CameraGestures } from '../shared/CameraGestures.ts'
 
 const settings = galaxy.camera
 
-export class Orbit {
+export class Orbit extends CameraGestures {
   private yaw = 0
   private tilt = settings.elevation
   private zoom = 1
   private targetYaw = 0
   private targetTilt = this.tilt
   private targetZoom = 1
-  private idle = 0
   private drift = 1
-  private readonly pointers = new Map<number, { x: number; y: number }>()
 
-  private magnify(ratio: number) {
+  protected magnify(ratio: number) {
     this.targetZoom = clamp(this.targetZoom * ratio, settings.minZoom, settings.maxZoom)
     this.idle = 0
   }
 
-  bind(canvas: HTMLCanvasElement) {
-    const fingers = this.pointers
-    const down = (e: PointerEvent) => {
-      if (e.button !== 0 || fingers.size === 2) return
-      canvas.setPointerCapture(e.pointerId)
-      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY })
-      this.idle = 0
-    }
-    const move = (e: PointerEvent) => {
-      const point = fingers.get(e.pointerId)
-      if (!point) return
-      if (fingers.size === 2) {
-        for (const other of fingers.values()) {
-          if (point === other) continue
-          const before = Math.hypot(point.x - other.x, point.y - other.y)
-          const after = Math.hypot(e.clientX - other.x, e.clientY - other.y)
-          if (before > 1 && after > 1) this.magnify(before / after)
-        }
-      } else {
-        this.targetYaw -= (e.clientX - point.x) * settings.dragSpeed / canvas.clientWidth
-        this.targetTilt = clamp(this.targetTilt + (e.clientY - point.y) * 2 / canvas.clientHeight,
-          settings.minElevation, settings.maxElevation)
-      }
-      point.x = e.clientX
-      point.y = e.clientY
-    }
-    const up = (e: PointerEvent) => fingers.delete(e.pointerId)
-    const wheel = (e: WheelEvent) => {
-      e.preventDefault()
-      const delta = e.deltaY * (e.deltaMode === 1 ? 16 : 1)
-      this.magnify(Math.exp(clamp(delta * 0.001, -0.16, 0.16)))
-    }
-    const controller = new AbortController()
-    const options = { signal: controller.signal }
-    canvas.addEventListener('pointerdown', down, options)
-    canvas.addEventListener('pointermove', move, options)
-    canvas.addEventListener('lostpointercapture', up, options)
-    canvas.addEventListener('wheel', wheel, { ...options, passive: false })
-    return () => {
-      controller.abort()
-      fingers.clear()
-    }
+  protected drag(dx: number, dy: number) {
+    this.targetYaw -= dx * settings.dragSpeed
+    this.targetTilt = clamp(this.targetTilt + dy * 2, settings.minElevation, settings.maxElevation)
   }
 
   update(camera: Camera, aspect: number, time: number, dt: number, reduced: boolean) {
