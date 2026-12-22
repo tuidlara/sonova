@@ -2,7 +2,7 @@
 
 ## Project Status
 
-Current phase: Phase 1 — Project Foundation (complete)
+Current phase: Phase 3 — Real-Time Audio Engine (complete)
 
 Overall status: In progress
 
@@ -27,31 +27,35 @@ The application runs successfully with a clean foundation and a consistent initi
 
 ## Phase 2 — Main Interface & Audio Player
 
-Status: Not started
+Status: Complete
 
-- [ ] Create the main SONOVA interface.
-- [ ] Implement local audio file upload.
-- [ ] Implement audio playback and pause.
-- [ ] Implement playback progress and duration.
-- [ ] Display track information.
-- [ ] Create responsive player controls.
-- [ ] Handle invalid files and playback errors.
+- [x] Create the main SONOVA interface.
+- [x] Implement local audio file upload.
+- [x] Support drag and drop and local track replacement.
+- [x] Implement audio playback and pause.
+- [x] Implement volume, mute and seeking.
+- [x] Implement playback progress and duration.
+- [x] Display track information.
+- [x] Create responsive player controls.
+- [x] Handle invalid files and playback errors.
 
 **Completion criteria:**
 Users can upload and play their own audio files directly in the browser.
 
 ## Phase 3 — Real-Time Audio Engine
 
-Status: Not started
+Status: Complete
 
-- [ ] Implement the audio engine using Web Audio API.
-- [ ] Initialize and manage AudioContext.
-- [ ] Implement AnalyserNode.
-- [ ] Extract bass frequency energy.
-- [ ] Extract mid-range frequency energy.
-- [ ] Extract high-frequency energy.
-- [ ] Calculate overall audio energy.
-- [ ] Expose normalized audio data to visualization modules.
+- [x] Implement the audio engine using Web Audio API.
+- [x] Initialize and manage AudioContext.
+- [x] Implement AnalyserNode.
+- [x] Extract bass frequency energy.
+- [x] Extract mid-range frequency energy.
+- [x] Extract high-frequency energy.
+- [x] Calculate overall audio energy.
+- [x] Expose normalized audio data to visualization modules.
+- [x] Smooth FFT measurements and reset levels on pause and playback completion.
+- [x] Add opt-in development diagnostics and automated audio tests.
 
 **Completion criteria:**
 The application can analyze audio in real time and provide stable frequency data to the visual environments.
