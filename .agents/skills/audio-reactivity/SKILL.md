@@ -1,6 +1,6 @@
 ---
 name: audio-reactivity
-description: Design and implement real-time audio analysis and music-reactive visual systems using the Web Audio API. Use whenever implementing audio playback, frequency analysis, audio processing or connecting music data to SOUNDWAVE visualizations.
+description: Design and implement real-time audio analysis and music-reactive visual systems using the Web Audio API. Use whenever implementing audio playback, frequency analysis, audio processing or connecting music data to SONOVA visualizations.
 ---
 
 # Audio Reactivity Skill
@@ -237,6 +237,6 @@ Test with different musical styles and different levels of audio intensity.
 
 Music should drive the visual experience, not merely trigger random animations.
 
-Create a reliable audio analysis system that gives every SOUNDWAVE universe the information needed to express music in its own artistic language.
+Create a reliable audio analysis system that gives every SONOVA universe the information needed to express music in its own artistic language.
 
 Prioritize musical responsiveness, smooth behavior, technical reliability and visual coherence.

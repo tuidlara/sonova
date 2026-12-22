@@ -1,8 +1,8 @@
-# SOUNDWAVE — Architecture
+# SONOVA — Architecture
 
 ## 1. Architecture Overview
 
-SOUNDWAVE will be built as a client-side web application using React and TypeScript.
+SONOVA will be built as a client-side web application using React and TypeScript.
 
 The application will combine real-time audio analysis with GPU-powered 3D rendering to create immersive music visualization experiences.
 

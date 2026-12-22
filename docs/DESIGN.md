@@ -1,8 +1,8 @@
-# SOUNDWAVE — Design System & Art Direction
+# SONOVA — Design System & Art Direction
 
 ## 1. Creative Direction
 
-SOUNDWAVE is a premium immersive audiovisual experience.
+SONOVA is a premium immersive audiovisual experience.
 
 The interface should feel like a sophisticated digital art platform rather than a traditional music player or dashboard.
 
@@ -57,7 +57,7 @@ The visualization should occupy most of the viewport.
 The interface should contain:
 
 ### Top Navigation
-- SOUNDWAVE wordmark.
+- SONOVA wordmark.
 - Current visualization name.
 - Universe selection.
 - Settings access.
@@ -147,7 +147,7 @@ The result should feel like sound becoming physical geometry.
 
 ## 6. Motion & Interaction
 
-Motion is a fundamental part of SOUNDWAVE.
+Motion is a fundamental part of SONOVA.
 
 All interactions should feel intentional and fluid.
 
@@ -211,4 +211,4 @@ Explore visual possibilities, refine compositions and pay attention to small det
 
 Prioritize atmosphere, depth, material quality, lighting, motion and coherence.
 
-SOUNDWAVE should look like a carefully art-directed digital product, not a generic AI-generated interface.
+SONOVA should look like a carefully art-directed digital product, not a generic AI-generated interface.

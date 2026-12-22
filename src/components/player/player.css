@@ -1,0 +1,93 @@
+.player {
+  display: grid;
+  grid-template-columns: 1fr minmax(310px, 42%) 1fr;
+  gap: 32px;
+  align-items: center;
+  padding: 22px 28px;
+  background: linear-gradient(110deg, #171620dc, #101018de 56%, #13131fde);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 5px);
+  backdrop-filter: blur(20px);
+}
+
+.track, .transport {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.track strong { display: block; font-weight: 650; font-size: .95rem; }
+.track #player-status { font-size: var(--small); color: var(--secondary); }
+
+.artwork {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  aspect-ratio: 1;
+  color: var(--accent);
+  border-radius: 14px;
+  background: linear-gradient(130deg, #39304e, #212239);
+}
+
+.transport {
+  color: var(--secondary);
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.play {
+  width: var(--control);
+  flex: none;
+  margin-right: 6px;
+  background: #dedde8;
+  color: #16151e;
+}
+
+progress {
+  appearance: none;
+  border: none;
+  height: 4px;
+  min-width: 0;
+  flex: 1;
+  border-radius: 4px;
+  background: #393843;
+}
+
+progress::-webkit-progress-bar { background: transparent; }
+
+.import {
+  justify-self: end;
+  padding: 0 20px;
+  gap: 10px;
+  font-weight: 650;
+  background: var(--hover);
+  color: #bbb8cb;
+}
+
+@media (max-width: 890px) {
+  .player { gap: 16px; padding: 18px; grid-template-columns: auto 1fr auto; }
+  .transport { gap: 10px; }
+  .play { margin: 0; }
+}
+
+@media (max-width: 720px) {
+  .player { grid-template-columns: 1fr auto; padding: 16px; }
+  .transport { grid-row: 2; grid-column: 1 / -1; }
+  .artwork { width: 42px; }
+  .track { gap: 10px; }
+  .track strong { font-size: var(--label); }
+  .track #player-status { font-size: .75rem; }
+  .import { font-size: var(--small); padding: 0 14px; gap: 7px; }
+}
+
+@media (max-width: 390px) {
+  .artwork { display: none; }
+  .import { padding: 0 10px; }
+  .player { padding: 12px; gap: 10px; }
+}
+
+@media (max-height: 490px) and (min-width: 520px) {
+  .player { grid-template-columns: auto minmax(0, 1fr) auto; padding: 8px 14px; gap: 14px; }
+  .transport { grid-area: auto; min-width: 0; }
+  .artwork { display: none; }
+}

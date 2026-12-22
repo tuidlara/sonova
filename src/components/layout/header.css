@@ -1,0 +1,88 @@
+header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+h1, nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+h1 {
+  font-size: 1.22rem;
+  font-weight: 800;
+  letter-spacing: .225em;
+}
+
+h1 img { width: 39px; }
+
+nav { justify-self: end; gap: 6px; margin-right: -10px; }
+
+.icon-button { width: var(--control); color: #dbd9e4; }
+
+.universe {
+  gap: 11px;
+  padding: 0 17px;
+  border: 1px solid var(--line);
+  background: rgb(255 255 255 / 4%);
+  font-weight: 600;
+}
+
+.universe svg:first-child { color: var(--accent); }
+.universe svg:last-child { color: var(--secondary); transition: transform var(--ease); }
+
+header button:hover,
+header:has(#settings:popover-open) [popoverTarget="settings"],
+header:has(#universes:popover-open) .universe {
+  background: var(--hover);
+  color: white;
+}
+
+header:has(#universes:popover-open) .universe svg:last-child { transform: rotate(180deg); }
+
+[popover], .notice {
+  position: fixed;
+  inset: calc(max(var(--edge), env(safe-area-inset-top)) + var(--control) + 14px) auto auto;
+  width: min(288px, 100vw - 2 * var(--inset));
+  margin: 0;
+  padding: 20px;
+  border-radius: var(--radius);
+  color: var(--text);
+  border: 1px solid var(--line);
+  background: var(--glass);
+  backdrop-filter: blur(26px);
+  box-shadow: 0 12px 50px #0005;
+  max-height: calc(100dvh - var(--edge) - 80px);
+}
+
+[popover]:popover-open { animation: reveal var(--ease); }
+@keyframes reveal { from { opacity: 0; translate: 0 -5px; } }
+
+#settings, .notice { right: max(var(--inset), env(safe-area-inset-right)); }
+#universes { margin-inline: auto; inset-inline: 0; width: min(240px, 90vw); }
+
+h2 { font-size: 1rem; margin-bottom: 14px; }
+[popover] div, [popover] label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+}
+
+.current, output { color: var(--accent); }
+.upcoming, small { color: var(--secondary); }
+[popover] input { margin: 0; }
+[popover] input[type=range] { width: 100%; height: 32px; margin-bottom: 8px; }
+[popover] input[type=checkbox] { width: 18px; height: 18px; }
+[popover] label { cursor: pointer; }
+
+@media (max-width: 670px) {
+  h1 { gap: 7px; font-size: 1rem; letter-spacing: .16em; }
+  h1 img { width: 30px; }
+  header { grid-template-columns: 1fr auto auto; }
+  .universe { padding: 0; width: var(--control); background: none; border: none; }
+  .universe span, .universe svg:last-child { display: none; }
+  nav { gap: 0; }
+}

@@ -1,10 +1,10 @@
-# SOUNDWAVE — Development Roadmap
+# SONOVA — Development Roadmap
 
 ## Project Status
 
-Current phase: Planning
+Current phase: Phase 1 — Project Foundation (complete)
 
-Overall status: Not started
+Overall status: In progress
 
 Primary goal: Build a visually impressive, interactive music visualization experience.
 
@@ -12,15 +12,15 @@ Primary goal: Build a visually impressive, interactive music visualization exper
 
 ## Phase 1 — Project Foundation
 
-Status: Not started
+Status: Complete
 
-- [ ] Initialize React + TypeScript + Vite.
-- [ ] Configure project structure.
-- [ ] Install and configure Three.js and React Three Fiber.
-- [ ] Install Drei and other necessary dependencies.
-- [ ] Configure global styles and design tokens.
-- [ ] Create the initial application layout.
-- [ ] Verify development server and production build.
+- [x] Initialize React + TypeScript + Vite.
+- [x] Configure project structure.
+- [x] Install and configure Three.js and React Three Fiber.
+- [x] Install Drei and other necessary dependencies.
+- [x] Configure global styles and design tokens.
+- [x] Create the initial application layout.
+- [x] Verify development server and production build.
 
 **Completion criteria:**
 The application runs successfully with a clean foundation and a consistent initial visual identity.
@@ -29,7 +29,7 @@ The application runs successfully with a clean foundation and a consistent initi
 
 Status: Not started
 
-- [ ] Create the main SOUNDWAVE interface.
+- [ ] Create the main SONOVA interface.
 - [ ] Implement local audio file upload.
 - [ ] Implement audio playback and pause.
 - [ ] Implement playback progress and duration.
@@ -99,7 +99,7 @@ All four universes work independently and react to the same audio engine.
 
 ## Phase 6 — Interactions & Customization
 
-Status: Not started
+Status: Partially complete
 
 - [ ] Implement universe selection.
 - [ ] Add smooth transitions between universes.
@@ -108,7 +108,7 @@ Status: Not started
 - [ ] Implement particle density control.
 - [ ] Implement animation speed control.
 - [ ] Add color palette selection.
-- [ ] Implement fullscreen mode.
+- [x] Implement fullscreen mode.
 
 **Completion criteria:**
 Users can customize the experience and switch between universes smoothly.
@@ -128,7 +128,7 @@ Status: Not started
 - [ ] Prepare deployment.
 
 **Completion criteria:**
-SOUNDWAVE feels like a complete, polished and reliable product.
+SONOVA feels like a complete, polished and reliable product.
 
 ## Phase 8 — Documentation & Release
 

@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: Create exceptional, premium-quality frontend interfaces with strong visual identity, sophisticated layouts, polished interactions and production-ready implementation. Use whenever designing, building or improving the SOUNDWAVE user interface.
+description: Create exceptional, premium-quality frontend interfaces with strong visual identity, sophisticated layouts, polished interactions and production-ready implementation. Use whenever designing, building or improving the SONOVA user interface.
 ---
 
 # Frontend Design Skill
@@ -15,7 +15,7 @@ Do not approach tasks as simple component-building exercises.
 
 Think about the complete user experience, visual hierarchy, composition, atmosphere, usability and attention to detail.
 
-The goal is to make SOUNDWAVE feel like a premium creative product, not a generic AI-generated website.
+The goal is to make SONOVA feel like a premium creative product, not a generic AI-generated website.
 
 ## 2. Visual Quality Standards
 
@@ -41,7 +41,7 @@ Every visual element must have a reason to exist.
 
 Follow the visual identity established in DESIGN.md.
 
-SOUNDWAVE should combine:
+SONOVA should combine:
 
 - Cinematic digital art.
 - Minimalist interface design.
@@ -146,7 +146,7 @@ Avoid excessively large components when responsibilities can be separated natura
 
 ## 9. Responsive Experience
 
-Design for desktop first because SOUNDWAVE is an immersive visual experience.
+Design for desktop first because SONOVA is an immersive visual experience.
 
 However, ensure that tablet and mobile layouts remain functional and visually coherent.
 
@@ -200,6 +200,6 @@ Do not optimize only for speed of implementation.
 
 Optimize for the quality of the final experience.
 
-SOUNDWAVE should be visually memorable, technically sound and carefully crafted.
+SONOVA should be visually memorable, technically sound and carefully crafted.
 
 Every screen should feel designed, not merely generated.

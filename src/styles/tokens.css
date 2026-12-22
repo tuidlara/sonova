@@ -1,0 +1,18 @@
+:root {
+  color-scheme: dark;
+  --ink: #06060c;
+  --text: #f6f5fc;
+  --secondary: #a09daf;
+  --accent: #c1b1ff;
+  --glass: rgb(20 19 29 / 85%);
+  --line: rgb(223 218 255 / 12%);
+  --hover: rgb(211 203 255 / 10%);
+  --font: 'Manrope Variable', system-ui, sans-serif;
+  --small: 0.8125rem;
+  --label: 0.875rem;
+  --inset: clamp(20px, 3.6vw, 76px);
+  --edge: clamp(20px, 4dvh, 56px);
+  --control: 44px;
+  --radius: 18px;
+  --ease: 200ms cubic-bezier(.2,.7,.3,1);
+}

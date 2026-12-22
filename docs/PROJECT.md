@@ -1,14 +1,14 @@
-# SOUNDWAVE
+# SONOVA
 
 ## 1. Overview
 
-SOUNDWAVE is an immersive, interactive music visualization experience that transforms audio into a dynamic 3D universe.
+SONOVA is an immersive, interactive music visualization experience that transforms audio into a dynamic 3D universe.
 
 The goal is to create an experience where users don't simply listen to music — they visually explore it.
 
 Each song generates a unique audiovisual experience through real-time audio analysis, reactive environments, particles, lighting, geometry and fluid animations.
 
-SOUNDWAVE should feel like a premium creative product, combining the atmosphere of a digital art installation with the usability of a modern web application.
+SONOVA should feel like a premium creative product, combining the atmosphere of a digital art installation with the usability of a modern web application.
 
 ## 2. Core Concept
 
@@ -25,7 +25,7 @@ The visualization must feel connected to the music rather than behaving like a g
 
 ## 3. Visual Universes
 
-SOUNDWAVE will feature four distinct visualization environments.
+SONOVA will feature four distinct visualization environments.
 
 ### GALAXY
 A cosmic environment featuring a central energy core, orbital particles, nebula-like effects and dynamic expansions synchronized with the music.
@@ -56,7 +56,7 @@ Each universe must have its own visual identity while maintaining a consistent o
 
 ## 5. Design Philosophy
 
-SOUNDWAVE must look and feel like a premium digital experience.
+SONOVA must look and feel like a premium digital experience.
 
 Visual quality is a major priority.
 
@@ -109,4 +109,4 @@ Prioritize a polished experience over unnecessary complexity.
 
 Deliver a visually impressive, interactive and functional music visualization application that demonstrates the potential of combining modern web technologies, real-time audio analysis and immersive 3D graphics.
 
-SOUNDWAVE should be a portfolio project that feels like a real product, not a tutorial exercise.
+SONOVA should be a portfolio project that feels like a real product, not a tutorial exercise.

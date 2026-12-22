@@ -1,6 +1,6 @@
 ---
 name: threejs-experience
-description: Build immersive, high-quality real-time 3D environments and audio-reactive visual experiences using Three.js and React Three Fiber. Use whenever creating, modifying or optimizing SOUNDWAVE's 3D visualization universes.
+description: Build immersive, high-quality real-time 3D environments and audio-reactive visual experiences using Three.js and React Three Fiber. Use whenever creating, modifying or optimizing SONOVA's 3D visualization universes.
 ---
 
 # Three.js Experience Skill
@@ -224,6 +224,6 @@ If the scene looks like a basic Three.js tutorial, it needs further artistic ref
 
 Create experiences, not demos.
 
-Every SOUNDWAVE universe should feel like a unique world that users want to explore.
+Every SONOVA universe should feel like a unique world that users want to explore.
 
 Prioritize atmosphere, visual storytelling, motion quality and technical excellence.
