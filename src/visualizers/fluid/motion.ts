@@ -19,13 +19,13 @@ export class FluidMotion {
   // pressure change a little later, including irregular and overlapping hits.
   readonly pressure = new Float32Array(32)
 
-  update(input: AudioLevels, dt: number, reduced = false) {
+  update(input: AudioLevels, dt: number, reduced = false, animationSpeed = 1) {
     const s = fluid.sensitivity
     this.bass = damp(this.bass, response(input.bass, s.bass), 17, dt)
     this.mid = damp(this.mid, response(input.mid, s.mid), 6, dt)
     this.high = damp(this.high, response(input.high, s.high), 21, dt)
     this.energy = damp(this.energy, response(input.energy, s.energy), 5, dt)
-    this.time += dt * fluid.speed * (1 + 2.4 * this.energy) * (reduced ? 0.18 : 1)
+    this.time += dt * animationSpeed * fluid.speed * (1 + 2.4 * this.energy) * (reduced ? 0.18 : 1)
 
     this.baseline = damp(this.baseline, this.bass, 3, dt)
     this.elapsed += dt

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Color, DoubleSide, Vector2, Vector4 } from 'three'
-import type { AudioLevels } from '../../audio/audioTypes'
+import type { Settings } from '../../settings/schema'
+import { applyLighting, VisualInput, type SceneProps as Props } from '../shared/VisualInput'
 import SceneCanvas from '../shared/SceneCanvas'
 import { RenderBudget } from '../shared/RenderBudget'
 import { FluidCamera } from './camera'
@@ -9,20 +10,20 @@ import { fluid } from './config'
 import { FluidMotion } from './motion'
 import { vertexShader, fragmentShader } from './shaders'
 
-type Props = { readLevels: () => AudioLevels; onReady: () => void }
-
 function prepare() {
   const motion = new FluidMotion()
   const p = fluid.palette
   const compact = matchMedia('(pointer: coarse)').matches || navigator.hardwareConcurrency <= 4
   return {
+    input: new VisualInput(),
     motion, camera: new FluidCamera(), budget: new RenderBudget(fluid.quality),
     reduced: matchMedia('(prefers-reduced-motion: reduce)'),
     segments: compact ? 168 : 240,
     uniforms: {
+      uStyle: { value: new Vector4() }, uLighting: { value: new Vector2() },
       uClock: { value: new Vector2() }, uAudio: { value: new Vector4() },
       uPressure: { value: motion.pressure },
-      uTurbulence: { value: fluid.turbulence }, uBloom: { value: fluid.bloom },
+      uExtras: { value: new Vector2() },
       uBackground: { value: new Color(p.background) }, uDeep: { value: new Color(p.deep) },
       uCyan: { value: new Color(p.cyan) }, uViolet: { value: new Color(p.violet) },
       uPearl: { value: new Color(p.pearl) },
@@ -30,7 +31,16 @@ function prepare() {
   }
 }
 
-function Fluid({ readLevels, onReady }: Props) {
+function applySettings({ uniforms }: ReturnType<typeof prepare>, s: Settings<'Fluid'>) {
+  applyLighting(uniforms, s, fluid.bloom)
+  uniforms.uCyan.value.set(s.primary)
+  uniforms.uViolet.value.set(s.secondary)
+  uniforms.uPearl.value.set(s.accent)
+  uniforms.uExtras.value.setX(fluid.turbulence * s.turbulence / 100)
+  uniforms.uStyle.value.set(s.movement, s.reflection, s.iridescence, s.detail).multiplyScalar(.01)
+}
+
+function Fluid({ settings, readLevels, onReady }: Props) {
   const gl = useThree(state => state.gl)
   const state = useMemo(() => prepare(), [])
   const ready = useRef(false)
@@ -40,8 +50,13 @@ function Fluid({ readLevels, onReady }: Props) {
     const { motion, uniforms, budget } = state
     const dt = Math.min(delta, 0.1)
     const reduced = state.reduced.matches
-    motion.update(readLevels(), dt, reduced)
-    state.camera.update(camera, size.width / size.height, motion.time, dt, reduced)
+    const s = settings.read('Fluid')
+    const input = state.input
+    if (input.changed(s)) applySettings(state, s)
+    const previous = motion.time
+    motion.update(input.sample(readLevels(), s), dt, reduced, s.speed / 100)
+    const phase = input.advanceCamera((motion.time - previous) / (s.speed / 100), s)
+    state.camera.update(camera, size.width / size.height, phase, dt, reduced || !s.autoCamera)
     uniforms.uAudio.value.set(motion.bass, motion.mid, motion.high, motion.energy)
       .multiplyScalar(reduced ? 0.35 : 1)
     uniforms.uClock.value.set(motion.time, motion.phase)
@@ -58,7 +73,7 @@ function Fluid({ readLevels, onReady }: Props) {
 
   return (
     <>
-      <color attach="background" args={[fluid.palette.background]} />
+      <primitive attach="background" object={state.uniforms.uBackground.value} />
       <mesh frustumCulled={false}>
         <planeGeometry args={[2, 2, state.segments, state.segments]} />
         <shaderMaterial side={DoubleSide} uniforms={state.uniforms}

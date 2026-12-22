@@ -2,7 +2,7 @@
 
 ## Project Status
 
-Current phase: Phase 6 — Interactions & Customization (partially complete)
+Current phase: Phase 6 — Interactions & Customization (visual controls complete)
 
 Overall status: In progress
 
@@ -107,15 +107,18 @@ All four universes work independently and react to the same audio engine.
 
 ## Phase 6 — Interactions & Customization
 
-Status: Partially complete
+Status: Visual controls complete; transition refinements tracked in Phase 7.
 
 - [x] Implement universe selection (Ambiente, Galaxy, Fluid, Tunnel and Pulse).
 - [x] Add smooth transitions between Ambiente, Galaxy and Fluid.
-- [ ] Implement intensity control.
-- [ ] Implement audio sensitivity control.
-- [ ] Implement particle density control.
-- [ ] Implement animation speed control.
-- [ ] Add color palette selection.
+- [x] Implement intensity control.
+- [x] Implement audio sensitivity control.
+- [x] Implement particle density control.
+- [x] Implement animation speed control.
+- [x] Add color palette selection.
+- [x] Add a responsive customization panel with per-universe lighting, movement, automatic camera and scene-specific controls.
+- [x] Persist validated, versioned settings locally and restore defaults for the selected universe.
+- [x] Test profile isolation, normalization, persistence, reset, visual audio gains and camera speed.
 - [x] Implement fullscreen mode.
 
 **Completion criteria:**
@@ -129,8 +132,10 @@ Status: Not started
 - [ ] Improve transitions and micro-interactions.
 - [ ] Prevent Ambiente from briefly appearing while another universe loads during a switch.
 - [ ] Investigate jagged edges in Fluid reflections.
-- [ ] Replace the static Ambiente artwork with an animated, music-reactive procedural experience.
+- [ ] Replace the static Ambiente artwork with an animated, music-reactive procedural experience. Preserve the purple and blue particle waves, add ambient movement and depth, and integrate the customization controls.
 - [ ] Investigate consecutive bass impacts in Tunnel: two rapid kicks sometimes emit only one wave. Evaluate cooldown, smoothing, thresholds, onset detection and audio analysis timing limits. Improve detection without retriggering on sustained bass and check the other universes for similar behavior.
+- [ ] **High priority — Pulse attack precision.** The developer observed radial waves without a perceptible bass impact in real music. Investigate detector sensitivity, adaptive thresholds, local minima/maxima, rearming, natural signal fluctuations, temporal resolution, loudness and mastering. No cause has been established. Reduce false impacts while preserving consecutive kicks. Compare Tunnel and Pulse and evaluate shared onset detection only if justified.
+- [ ] **Medium priority — Pulse immersion.** The approved crystalline composition has considerable negative space. Explore a moderately larger apparent structure, initial framing, particles at multiple depths including subtle foreground particles, longer-range waves with gradual dissipation and restrained procedural atmospheric light. Preserve geometric identity and performance; avoid clutter and excessive bloom.
 - [ ] Optimize 3D rendering.
 - [ ] Test different audio files and formats.
 - [ ] Test responsive layouts.
@@ -171,4 +176,4 @@ The project is publicly accessible, documented and ready for portfolio presentat
 
 ## Current Milestone
 
-All four primary universes are implemented. Next: interaction and customization controls.
+All four primary universes support live visual customization with independent local settings.

@@ -22,16 +22,16 @@ export class GalaxyMotion {
   private baseline = 0
   private armed = true
 
-  update(input: AudioLevels, dt: number, reduced = false) {
+  update(input: AudioLevels, dt: number, reduced = false, animationSpeed = 1, rotationSpeed = 1) {
     const { sensitivity, waveThreshold, waveInterval, waveSpeed } = galaxy.audio
     const low = response(input.bass, sensitivity.bass)
     this.bass = damp(this.bass, low, 24, dt)
     this.mid = damp(this.mid, response(input.mid, sensitivity.mid), 9, dt)
     this.high = damp(this.high, response(input.high, sensitivity.high), 22, dt)
     this.energy = damp(this.energy, response(input.energy, sensitivity.energy), 6, dt)
-    const speed = galaxy.speed * (reduced ? 0.18 : 1)
+    const speed = galaxy.speed * animationSpeed * (reduced ? 0.18 : 1)
     this.time += dt * speed * (1 + this.energy * 1.35)
-    this.rotation += dt * speed * (0.032 + this.energy * 0.065 + this.mid * 0.04)
+    this.rotation += dt * speed * rotationSpeed * (0.032 + this.energy * 0.065 + this.mid * 0.04)
 
     // A sustained note expands the core, but only a new onset launches a wave.
     const rise = low - this.baseline

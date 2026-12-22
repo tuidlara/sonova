@@ -43,20 +43,24 @@ export class PulseMotion {
   high = 0
   energy = 0
   time = 0
+  rotation = 0
   impact = 0
   private impulse = 0
   private cursor = 0
   private detector = new BassAttack()
   readonly waves = new Float32Array(pulse.waves.count * 2)
 
-  update(levels: AudioLevels, dt: number, reduced = false) {
+  update(levels: AudioLevels, dt: number, reduced = false, animationSpeed = 1, rotationSpeed = 1) {
     const s = pulse.sensitivity
     const gain = reduced ? 0.32 : 1
     this.bass = damp(this.bass, gain * response(levels.bass, s.bass, 1.65), 22, dt)
     this.mid = damp(this.mid, gain * response(levels.mid, s.mid, 1.4), 7, dt)
     this.high = damp(this.high, gain * response(levels.high, s.high, 1.8), 26, dt)
     this.energy = damp(this.energy, gain * response(levels.energy, s.energy, 1.3), 5, dt)
-    this.time += dt * pulse.speed * (reduced ? 0.15 : 1) * (1 + 2 * this.energy)
+    const advance = dt * animationSpeed * pulse.speed * (reduced ? 0.15 : 1) * (1 + 2 * this.energy)
+
+    this.time += advance
+    this.rotation += advance * rotationSpeed
 
     const hit = this.detector.sample(levels.bass * s.bass / 2, dt)
     for (let i = 0; i < this.waves.length; i += 2) {

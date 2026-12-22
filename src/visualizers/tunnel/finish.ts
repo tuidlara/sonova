@@ -1,5 +1,5 @@
 import {
-  Color, HalfFloatType, LinearMipmapLinearFilter, ShaderMaterial, UnsignedByteType,
+  Color, Vector2, HalfFloatType, LinearMipmapLinearFilter, ShaderMaterial, UnsignedByteType,
   WebGLRenderTarget, type WebGLRenderer,
 } from 'three'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
@@ -12,13 +12,14 @@ export function createFinish(gl: WebGLRenderer) {
     type: gl.extensions.has('EXT_color_buffer_float') ? HalfFloatType : UnsignedByteType,
     generateMipmaps: true, minFilter: LinearMipmapLinearFilter,
   })
+  const uniforms = {
+    uLighting: { value: new Vector2() },
+    uImage: { value: target.texture },
+    uBackground: { value: new Color(tunnel.palette.background) },
+  }
   const material = new ShaderMaterial({
     depthTest: false, depthWrite: false,
-    uniforms: {
-      uImage: { value: target.texture },
-      uBloom: { value: tunnel.bloom },
-      uBackground: { value: new Color(tunnel.palette.background) },
-    },
+    uniforms,
     vertexShader: /* glsl */ `
       varying vec2 vUv;
       void main() {
@@ -28,16 +29,16 @@ export function createFinish(gl: WebGLRenderer) {
     `,
     fragmentShader: /* glsl */ `
       varying vec2 vUv;
+      uniform vec2 uLighting;
       uniform sampler2D uImage;
       uniform vec3 uBackground;
-      uniform float uBloom;
       void main() {
         vec3 detail = textureLod(uImage,vUv,0.).rgb;
         vec3 mist = 0.42*textureLod(uImage,vUv,2.1).rgb
                   + 0.34*textureLod(uImage,vUv,4.3).rgb
                   + 0.24*textureLod(uImage,vUv,6.2).rgb;
         float shade = 1.-0.79*smoothstep(0.26,0.69,length((vUv-0.5)*vec2(0.84,1.15)));
-        vec3 light = (detail+uBloom*mist)*shade;
+        vec3 light = (detail+uLighting.y*mist)*shade*uLighting.x;
         gl_FragColor = vec4(uBackground + pow(1.-exp(-light),vec3(1.18)),1.);
         #include <colorspace_fragment>
       }
@@ -45,7 +46,7 @@ export function createFinish(gl: WebGLRenderer) {
   })
   const quad = new FullScreenQuad(material)
   return {
-    target, quad,
+    target, quad, uniforms,
     dispose() {
       quad.dispose()
       material.dispose()

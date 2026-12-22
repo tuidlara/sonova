@@ -1,18 +1,14 @@
-import type { AudioLevels } from '../../audio/audioTypes'
+import type { SceneProps } from '../shared/VisualInput'
 import SceneCanvas from '../shared/SceneCanvas'
 import { galaxy } from './config'
 import Galaxy from './Galaxy'
 
-type Props = {
-  readLevels: () => AudioLevels
-  onReady: () => void
-  onFailure: () => void
-}
+type Props = SceneProps & { onFailure: () => void }
 
-export default function GalaxyCanvas({ readLevels, onReady, onFailure }: Props) {
+export default function GalaxyCanvas({ onFailure, ...props }: Props) {
   return (
     <SceneCanvas fov={galaxy.camera.fov} onFailure={onFailure}>
-      <Galaxy readLevels={readLevels} onReady={onReady} />
+      <Galaxy {...props} />
     </SceneCanvas>
   )
 }

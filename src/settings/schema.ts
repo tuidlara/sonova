@@ -1,0 +1,85 @@
+import { galaxy } from '../visualizers/galaxy/config.ts'
+import { fluid } from '../visualizers/fluid/config.ts'
+import { tunnel } from '../visualizers/tunnel/config.ts'
+import { pulse } from '../visualizers/pulse/config.ts'
+
+export type Group = 'appearance' | 'audio' | 'motion' | 'particles' | 'specific'
+
+function range(label: string, group: Group = 'specific', max = 180, min = 0) {
+  return { label, group, initial: 100, min, max, kind: 'range' } as const
+}
+
+function color(label: string, initial: string) {
+  return { label, initial, group: 'appearance', kind: 'color' } as const
+}
+
+function visual(primary: string, secondary: string, accent: string, background: string) {
+  return {
+    primary: color('Primária', primary),
+    secondary: color('Secundária', secondary),
+    accent: color('Destaque', accent),
+    background: color('Fundo', background),
+    brightness: range('Brilho da cena', 'appearance', 150, 15),
+    bloom: range('Bloom', 'appearance', 200),
+    response: range('Resposta musical', 'audio'),
+    bass: range('Graves', 'audio', 200),
+    mid: range('Médios', 'audio', 200),
+    high: range('Agudos', 'audio', 200),
+    speed: range('Velocidade', 'motion', 200, 10),
+    movement: range('Amplitude', 'motion', 150),
+    autoCamera: { kind: 'toggle', initial: true, group: 'motion', label: 'Câmera automática' } as const,
+    cameraSpeed: range('Velocidade da câmera', 'motion', 200, 10),
+  }
+}
+
+const particles = {
+  density: range('Densidade', 'particles', 100),
+  particleLight: range('Brilho das partículas', 'particles', 200),
+}
+
+const g = galaxy.palette, f = fluid.palette, t = tunnel.palette, p = pulse.palette
+
+export const schema = {
+  Ambiente: { brightness: range('Brilho da cena', 'appearance', 100, 15) },
+  Galaxy: {
+    ...visual(g.inner, g.outer, g.gas, g.background), ...particles,
+    rotation: range('Rotação do disco', 'specific', 200),
+    core: range('Luz do núcleo'),
+    nebula: range('Nebulosas'),
+    expansion: range('Expansão do disco', 'specific', 125, 65),
+  },
+  Fluid: {
+    ...visual(f.cyan, f.violet, f.pearl, f.background),
+    // A completely flat surface loses the reflections that define Fluid.
+    movement: range('Amplitude', 'motion', 150, 35),
+    turbulence: range('Ondulação', 'specific', 150),
+    reflection: range('Reflexos'),
+    iridescence: range('Iridescência'),
+    detail: range('Tramas da superfície'),
+  },
+  Tunnel: {
+    ...visual(t.blue, t.violet, t.magenta, t.background), ...particles,
+    curvature: range('Curvatura', 'specific', 140),
+    twist: range('Torção', 'specific', 150),
+    waves: range('Ondas de energia'),
+    arches: range('Luz dos arcos'),
+    trails: range('Rastros de luz'),
+  },
+  Pulse: {
+    ...visual(p.violet, p.pink, p.coral, p.background), ...particles,
+    rotation: range('Rotação das coroas', 'specific', 200),
+    expansion: range('Expansão das lâminas', 'specific', 125, 70),
+    waves: range('Ondas de energia'),
+    core: range('Luz do núcleo'),
+    filaments: range('Filamentos'),
+  },
+}
+
+export type Universe = keyof typeof schema
+export type Value = string | number | boolean
+export type Control = ReturnType<typeof range | typeof color> | typeof schema.Galaxy.autoCamera
+type Widen<T> = T extends number ? number : T extends boolean ? boolean : string
+export type Settings<U extends Universe> = {
+  readonly [K in keyof typeof schema[U]]: typeof schema[U][K] extends { initial: infer V extends Value } ? Widen<V> : never
+}
+export type VisualSettings = Settings<Exclude<Universe, 'Ambiente'>>

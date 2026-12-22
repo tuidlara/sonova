@@ -4,17 +4,16 @@ import {
   AdditiveBlending, Color, DoubleSide, PerspectiveCamera, Vector2, Vector4,
   type BufferGeometry, type WebGLRenderer,
 } from 'three'
-import type { AudioLevels } from '../../audio/audioTypes'
+import type { Settings } from '../../settings/schema'
+import { applyLighting, VisualInput, type SceneProps as Props } from '../shared/VisualInput'
 import SceneCanvas from '../shared/SceneCanvas'
 import { RenderBudget } from '../shared/RenderBudget'
 import { TunnelCamera } from './camera'
-import { tunnel } from './config'
+import { period, tunnel } from './config'
 import { createFinish } from './finish'
 import { TunnelMotion } from './motion'
 import { particleData } from './particles'
 import * as shaders from './shaders'
-
-type Props = { readLevels: () => AudioLevels; onReady: () => void }
 
 function prepare(gl: WebGLRenderer) {
   const { geometry, palette } = tunnel
@@ -22,6 +21,7 @@ function prepare(gl: WebGLRenderer) {
   const motion = new TunnelMotion()
   const count = Math.round(geometry.particles * (compact ? 0.55 : 1))
   const uniforms = {
+    uStyle: { value: new Vector4() }, uExtras: { value: new Vector2() },
     uFlight: { value: new Vector4() }, uAudio: { value: new Vector4() },
     uShape: { value: new Vector2(tunnel.curvature, tunnel.twist) },
     uFronts: { value: motion.fronts }, uHorizon: { value: new Color(palette.horizon) },
@@ -30,6 +30,7 @@ function prepare(gl: WebGLRenderer) {
     uIce: { value: new Color(palette.ice) },
   }
   return {
+    input: new VisualInput(),
     uniforms, motion, camera: new TunnelCamera(), budget: new RenderBudget(tunnel.quality),
     finish: createFinish(gl), reduced: matchMedia('(prefers-reduced-motion: reduce)'),
     count, data: particleData(count),
@@ -38,7 +39,21 @@ function prepare(gl: WebGLRenderer) {
   }
 }
 
-function Tunnel({ readLevels, onReady }: Props) {
+// Keep the original horizon's lift relative to the main tunnel light.
+const horizonLift = new Color(tunnel.palette.horizon).sub(new Color(tunnel.palette.blue))
+
+function applySettings({ uniforms, finish }: ReturnType<typeof prepare>, s: Settings<'Tunnel'>) {
+  applyLighting(finish.uniforms, s, tunnel.bloom)
+  uniforms.uBlue.value.set(s.primary)
+  uniforms.uHorizon.value.copy(uniforms.uBlue.value).add(horizonLift)
+  uniforms.uViolet.value.set(s.secondary)
+  uniforms.uPink.value.set(s.accent)
+  uniforms.uShape.value.set(tunnel.curvature * s.curvature / 100, tunnel.twist * s.twist / 100)
+  uniforms.uStyle.value.set(s.movement, s.waves, s.arches, s.trails).multiplyScalar(.01)
+  uniforms.uExtras.value.setX(s.particleLight / 100)
+}
+
+function Tunnel({ settings, readLevels, onReady }: Props) {
   const gl = useThree(state => state.gl)
   const state = useMemo(() => prepare(gl), [gl])
   const ready = useRef(false)
@@ -56,13 +71,19 @@ function Tunnel({ readLevels, onReady }: Props) {
     const { motion, budget, uniforms, finish } = state
     const dt = Math.min(delta, 0.1)
     const reduced = state.reduced.matches
-    motion.update(readLevels(), dt, reduced)
-    if (camera instanceof PerspectiveCamera) state.camera.update(camera, motion.travel, dt, reduced)
+    const s = settings.read('Tunnel')
+    const input = state.input
+    if (input.changed(s)) applySettings(state, s)
+    const previous = motion.travel
+    motion.update(input.sample(readLevels(), s), dt, reduced, s.speed / 100)
+    const distance = motion.travel - previous
+    const phase = input.advanceCamera(distance < 0 ? distance + period : distance, s)
+    if (camera instanceof PerspectiveCamera) state.camera.update(camera, phase, dt, reduced, s.autoCamera)
 
     if (ready.current) budget.observe(delta)
     const dpr = budget.resolution(size.width, size.height, devicePixelRatio)
     if (Math.abs(viewport.dpr - dpr) > 0.01) setDpr(dpr)
-    dust.current?.setDrawRange(0, Math.floor(state.count * budget.scale))
+    dust.current?.setDrawRange(0, Math.floor(state.count * budget.scale * (s.density / 100)))
     uniforms.uFlight.value.set(motion.travel, motion.flow, gl.domElement.height, motion.speed)
     uniforms.uAudio.value.set(motion.bass, motion.mid, motion.high, motion.energy)
       .multiplyScalar(reduced ? 0.3 : 1)
@@ -80,7 +101,7 @@ function Tunnel({ readLevels, onReady }: Props) {
 
   return (
     <>
-      <color attach="background" args={[tunnel.palette.horizon]} />
+      <primitive attach="background" object={state.uniforms.uHorizon.value} />
       <mesh frustumCulled={false}>
         <planeGeometry args={[1, 1, state.sides, state.steps]} />
         <shaderMaterial uniforms={state.uniforms} side={DoubleSide}

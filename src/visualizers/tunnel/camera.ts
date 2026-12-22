@@ -22,9 +22,9 @@ export class TunnelCamera extends CameraGestures {
     this.idle = 0
   }
 
-  update(camera: PerspectiveCamera, travel: number, dt: number, reduced: boolean) {
+  update(camera: PerspectiveCamera, travel: number, dt: number, reduced: boolean, automatic = true) {
     if (!this.pointers.size) this.idle += dt
-    if (this.idle > 1.4) {
+    if (automatic && this.idle > 1.4) {
       this.targetX = damp(this.targetX, 0, 1.5, dt)
       this.targetY = damp(this.targetY, 0, 1.5, dt)
       this.zoom = damp(this.zoom, 1, 1.2, dt)

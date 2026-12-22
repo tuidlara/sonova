@@ -1,5 +1,5 @@
 import {
-  Color, HalfFloatType, LinearMipmapLinearFilter, ShaderMaterial,
+  Color, Vector2, HalfFloatType, LinearMipmapLinearFilter, ShaderMaterial,
   UnsignedByteType, WebGLRenderTarget, type WebGLRenderer,
 } from 'three'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
@@ -15,12 +15,13 @@ export function createFinish(gl: WebGLRenderer) {
     generateMipmaps: true,
     minFilter: LinearMipmapLinearFilter,
   })
+  const uniforms = {
+    uLighting: { value: new Vector2() },
+    emission: { value: target.texture },
+    uBackground: { value: new Color(galaxy.palette.background) },
+  }
   const material = new ShaderMaterial({
-    uniforms: {
-      emission: { value: target.texture },
-      background: { value: new Color(galaxy.palette.background) },
-      bloom: { value: galaxy.bloom },
-    },
+    uniforms,
     depthTest: false,
     depthWrite: false,
     vertexShader: /* glsl */ `
@@ -32,9 +33,9 @@ export function createFinish(gl: WebGLRenderer) {
     `,
     fragmentShader: /* glsl */ `
       varying vec2 vUv;
+      uniform vec2 uLighting;
       uniform sampler2D emission;
-      uniform vec3 background;
-      uniform float bloom;
+      uniform vec3 uBackground;
       void main() {
         vec3 scene = textureLod(emission,vUv,0.).rgb;
         vec3 halo = 0.36*textureLod(emission,vUv,2.3).rgb
@@ -42,9 +43,9 @@ export function createFinish(gl: WebGLRenderer) {
                   + 0.25*textureLod(emission,vUv,6.1).rgb;
         vec2 uv = vUv - 0.5;
         float vignette = 1.-smoothstep(0.13,0.75,length(uv))*0.64;
-        vec3 color = (scene + bloom*halo) * vignette;
+        vec3 color = (scene + uLighting.y*halo) * vignette * uLighting.x;
         color = 1.-exp(-color);
-        color = pow(color, vec3(1.23)) + background*(0.35+0.65*vignette);
+        color = pow(color, vec3(1.23)) + uBackground*(0.35+0.65*vignette);
         gl_FragColor = vec4(color,1.);
         #include <colorspace_fragment>
       }
@@ -52,7 +53,7 @@ export function createFinish(gl: WebGLRenderer) {
   })
   const quad = new FullScreenQuad(material)
   return {
-    target, quad,
+    target, quad, uniforms,
     dispose() {
       material.dispose()
       target.dispose()

@@ -6,6 +6,8 @@ const float span = ${span}.;
 const float scale = tau / ${period}.;
 uniform vec4 uFlight; // distance, filament drift, buffer height, speed
 uniform vec4 uAudio;
+uniform vec4 uStyle; // movement amplitude, waves, arches, trails
+uniform vec2 uExtras;
 uniform vec3 uBlue, uViolet, uPink, uAmber, uIce;
 #define bass uAudio.x
 #define mids uAudio.y
@@ -30,7 +32,7 @@ float pressure(float d) {
     float x = (d-uFronts[i].x)/(0.85 + 0.055*max(d,0.));
     power += uFronts[i].y*exp(-x*x)*smoothstep(0.,3.,21.-uFronts[i].x);
   }
-  return min(power,1.);
+  return min(power,1.)*uStyle.y;
 }
 `
 
@@ -60,9 +62,9 @@ void main() {
   float vault = 0.5 + 0.5*sin(5.*s + 0.8);
   ridge = mix(ridge,bevel,vault);
   float flute = cos(12.*a + 1.6*sin(4.*s));
-  float shape = 0.23*sin(3.*a+5.*s) + (0.16+0.15*mids)*sin(5.*a-8.*s);
+  float shape = uStyle.x*(0.23*sin(3.*a+5.*s) + (0.16+0.15*mids)*sin(5.*a-8.*s));
   float radius = 3.38 + shape + 0.46*ridge + (0.14-0.11*vault)*flute + 0.23*sin(8.*s);
-  radius += 0.28*bass + 0.45*wave + highs*0.032*sin(36.*a+40.*s);
+  radius += uStyle.x*(0.28*bass + 0.45*wave + highs*0.032*sin(36.*a+40.*s));
   #ifdef ARCH
     float lip = 0.37 + 0.34*ridge + 0.17*cos(4.*anchor+3.*a) + 0.1*cos(12.*a-5.*anchor);
     lip *= 0.83 + 0.32*cos(15.*anchor);
@@ -131,6 +133,9 @@ void main() {
   #endif
   col *= (0.89+0.55*energy+0.34*highs*lantern)*(1.+1.55*wave);
   col += wave*(0.42*hueColor + 0.14*uAmber*lantern);
+  #ifdef ARCH
+    col *= uStyle.z;
+  #endif
   float haze = smoothstep(6.,54.,d);
   col += hueColor*haze*(1.-haze)*(0.15+energy*0.26);
   gl_FragColor = vec4(mix(col,uHorizon,haze*haze*haze),1.);
@@ -157,7 +162,8 @@ void main() {
   float fade = smoothstep(0.8,3.,d)*(1.-smoothstep(13.,32.,d));
   vLight = mix(uBlue,uIce,seed)*intensity*fade;
   if (seed>0.94) vLight = uAmber*intensity*fade;
-  vStretch = 1.+min(6.,uFlight.w*2.8/max(1.,d));
+  vLight *= uExtras.x;
+  vStretch = 1.+min(6.,uStyle.w*uFlight.w*2.8/max(1.,d));
   gl_PointSize = clamp((0.019+0.032*rare)*uFlight.z/max(1.,d)*vStretch,1.5,52.);
 }
 `

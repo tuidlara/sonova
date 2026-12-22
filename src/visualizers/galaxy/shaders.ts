@@ -1,6 +1,8 @@
 // All layers share one deformation field so the dust lanes follow their stars.
 const common = /* glsl */ `
 uniform vec4 uAudio;
+uniform vec4 uStyle; // motion amplitude, radial extent, core, nebula
+uniform vec2 uExtras;
 uniform vec4 uClock; // time, rotation, drawing buffer height, population fraction
 uniform vec2 uWaves[3];
 uniform vec3 uInner, uOuter, uGas, uCore;
@@ -27,9 +29,9 @@ vec3 flow(vec3 p, float r, float wave) {
   float eddy = sin(1.8*r - time*0.83 + p.z*0.4) * cos(p.x*1.3 + time*0.5);
   float twist = uClock.y + 0.22*sin(time*0.27-r*0.55)/(1.+r*0.25);
   twist += midBand * (0.14*sin(r*1.55-time) + 0.045*eddy);
-  p.xz = turn(twist) * p.xz;
-  p.xz *= 1. + bass * (0.034 + 0.13*exp(-r)) + wave * 0.076;
-  p.y += eddy * (0.038 + midBand*0.31) + wave*0.28;
+  p.xz = turn(mix(uClock.y,twist,uStyle.x)) * p.xz;
+  p.xz *= uStyle.y * (1. + uStyle.x * (bass * (0.034 + 0.13*exp(-r)) + wave * 0.076));
+  p.y += uStyle.x*(eddy * (0.038 + midBand*0.31) + wave*0.28);
   return p;
 }
 `
@@ -54,7 +56,7 @@ void main() {
   #else
     p = flow(p,r,wave);
     p.y *= 1. + 0.45*bass;
-    p.y += midBand * (seed-0.5) * 0.32*sin(time*2. + traits.z*31.);
+    p.y += uStyle.x * midBand * (seed-0.5) * 0.32*sin(time*2. + traits.z*31.);
     vec3 tint = mix(uInner,uOuter,smoothstep(1.2,6.9,r));
     tint = mix(tint,uGas,0.7*smoothstep(0.76,1.,seed));
     tint = mix(tint,uCore,0.74*rarity + 0.2*exp(-r*r));
@@ -77,7 +79,7 @@ void main() {
   float pixel = max(1.35,diameter);
   gl_PointSize = pixel * (1.+vFlare*3.);
   gl_Position = projectionMatrix * view;
-  vLight = tint * power * min(1.,diameter/pixel) / pow(uClock.w,0.68);
+  vLight = uExtras.x * tint * power * min(1.,diameter/pixel) / pow(uClock.w,0.68);
 }
 `
 
@@ -156,7 +158,7 @@ void main() {
   light *= (0.28+0.72*smoothstep(0.,1.7,r));
   light += edge * (0.002 + 0.038*gas);
   float weight = uLayer==0. ? 0.93 : 0.28;
-  gl_FragColor = vec4(color * light * weight,1.);
+  gl_FragColor = vec4(color * light * weight * uStyle.w,1.);
 }
 `
 
@@ -193,6 +195,6 @@ void main() {
   float bulge = exp(-dot(vBulge.xy,vBulge.xy)*3.4) * vBulge.z;
   col += mix(uInner,uCore,0.68)*bulge;
   col += uOuter*exp(-abs(p.y)*19.-abs(p.x)*1.08)*0.33;
-  gl_FragColor = vec4(col*(1.+1.2*bass+0.28*energy),1.);
+  gl_FragColor = vec4(col*uStyle.z*(1.+1.2*bass+0.28*energy),1.);
 }
 `

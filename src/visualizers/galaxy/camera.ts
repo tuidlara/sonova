@@ -24,11 +24,11 @@ export class Orbit extends CameraGestures {
     this.targetTilt = clamp(this.targetTilt + dy * 2, settings.minElevation, settings.maxElevation)
   }
 
-  update(camera: Camera, aspect: number, time: number, dt: number, reduced: boolean) {
+  update(camera: Camera, aspect: number, time: number, dt: number, reduced: boolean, cameraSpeed = 1) {
     if (!this.pointers.size) this.idle += dt
     const auto = this.idle > 1.5 && !reduced ? 1 : 0
     this.drift = damp(this.drift, auto, auto ? 0.8 : 5, dt)
-    this.targetYaw += this.drift * dt * settings.orbitSpeed
+    this.targetYaw += this.drift * dt * settings.orbitSpeed * cameraSpeed
     this.yaw = damp(this.yaw, this.targetYaw, settings.damping, dt)
     this.tilt = damp(this.tilt, this.targetTilt, settings.damping, dt)
     this.zoom = damp(this.zoom, this.targetZoom, settings.damping, dt)

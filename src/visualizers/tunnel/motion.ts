@@ -23,7 +23,7 @@ export class TunnelMotion {
   // Four independent incoming fronts, each packed as (depth, amplitude).
   readonly fronts = new Float32Array(8)
 
-  update(levels: AudioLevels, dt: number, reduced = false) {
+  update(levels: AudioLevels, dt: number, reduced = false, animationSpeed = 1) {
     const s = tunnel.sensitivity
     const low = response(levels.bass, s.bass)
     this.bass = damp(this.bass, low, 14, dt)
@@ -47,7 +47,7 @@ export class TunnelMotion {
       this.cooldown = 0.32
     }
 
-    const pace = reduced ? 0.16 : 1
+    const pace = animationSpeed * (reduced ? 0.16 : 1)
     const target = tunnel.speed * pace * (1 + this.energy * 2.1 + this.boost * 1.4)
     this.speed = damp(this.speed, target, 4, dt)
     this.travel = (this.travel + dt * this.speed) % period

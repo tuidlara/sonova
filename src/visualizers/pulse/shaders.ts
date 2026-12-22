@@ -2,6 +2,8 @@ import { pulse } from './config'
 
 const common = /* glsl */ `
 uniform vec4 uAudio;
+uniform vec4 uStyle; // movement amplitude, reach, waves, filaments
+uniform vec3 uExtras; // particle light, core light, integrated rotation
 uniform vec3 uClock; // time, impulse, drawing buffer height
 uniform vec3 uPink, uViolet, uPearl, uCoral;
 #define bass uAudio.x
@@ -26,9 +28,10 @@ vec3 anchor(float i, float side, float layer, vec3 p) {
   if (layer > .5) a = 2.*a + .23;
   float fold = sin(3.*a + t*.34) * (.16 + .46*mids)
              + cos(5.*a - t*.53) * (.08 + .23*mids);
-  float twist = side*(.28 + .18*sin(t*.27) + .64*mids);
-  a += twist * (1.-2.*layer) + t*.043;
-  float reach = 1. + .13*bass + .36*hit;
+  fold *= uStyle.x;
+  float twist = side*(.28 + uStyle.x*(.18*sin(t*.27) + .64*mids));
+  a += twist * (1.-2.*layer) + uExtras.z*.043;
+  float reach = uStyle.y*(1. + uStyle.x*(.13*bass + .36*hit));
   vec3 root = radial(a-.28*side)*(.49+.34*hit) + vec3(0.,side*.23,0.);
   vec3 tip = radial(a + side*fold*.24) * mix(2.38+fold, .95+fold*.65, layer);
   tip.y = side*mix(.88-fold+.26*sin(t*.37), 2.26+fold, layer);
@@ -90,6 +93,7 @@ void main() {
   if (vIndex > sectors*3.-.5) {
     light = mix(uPearl*1.5,uPink*1.4,smoothstep(.0,.6,abs(vLocal.y)))*(.66+.55*bass+.52*r.x);
     light += uPearl*exp(-edge);
+    light *= uExtras.y;
   }
   gl_FragColor = vec4(light*(.84+.58*energy),1.);
 }
@@ -106,10 +110,11 @@ vec3 path(float u, float id, out vec3 light, out float width) {
     float i = floor(id/threads);
     vec3 a = anchor(i,1.,0.,vec3(0.,1.,0.));
     vec3 b = anchor(mod(i+2.,sectors),-1.,0.,vec3(0.,1.,0.));
-    vec3 bow = radial(i*tau/sectors + .52 + t*.043 + (k-.5)*(.55+mids));
+    vec3 bow = radial(i*tau/sectors + .52 + uExtras.z*.043 + (k-.5)*(.55+mids));
     float arc = 4.*u*(1.-u);
     light = mix(uViolet,uPink,k)*(.065+.18*energy+.35*glint(u*7.-i+k));
     if (k == 0. || k == 1.) light += .32*uCoral;
+    light *= uStyle.w;
     return mix(a,b,u)+arc*bow*(.72+.5*k+.5*mids+.24*sin(t*.42+i));
   #elif defined(WAVE)
     vec2 wave = uWaves[int(id)/3];
@@ -117,7 +122,7 @@ vec3 path(float u, float id, out vec3 light, out float width) {
     float angle = tau*u;
     float age = wave.x;
     float radius = .48+age*6.6;
-    float amp = wave.y*smoothstep(0.,.10,age)*(1.-smoothstep(.42,1.,age));
+    float amp = uStyle.z*wave.y*smoothstep(0.,.10,age)*(1.-smoothstep(.42,1.,age));
     light = mix(uCoral,uPink,age)*amp*(1.9-abs(band));
     width = 1.8+age*2.;
     return radius*(radial(angle)+vec3(0.,.26*band+.085*sin(angle*6.+age*4.),0.));
@@ -189,7 +194,7 @@ void main() {
   vec4 view = modelViewMatrix*vec4(p,1.);
   gl_Position = projectionMatrix*view;
   gl_PointSize = clamp((.011+.026*spark)*uClock.z/max(1.,-view.z),1.5,10.);
-  vLight = mix(uViolet,uCoral,position.x)*(.19+spark*(.95+highs*3.)+.28*energy)
+  vLight = uExtras.x*mix(uViolet,uCoral,position.x)*(.19+spark*(.95+highs*3.)+.28*energy)
          * smoothstep(1.,4.,-view.z);
 }
 `

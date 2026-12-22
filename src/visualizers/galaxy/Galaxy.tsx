@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
   AdditiveBlending, Color, DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter,
-  RepeatWrapping, RGFormat, Vector3, Vector4, type BufferGeometry, type WebGLRenderer,
+  RepeatWrapping, RGFormat, Vector2, Vector3, Vector4, type BufferGeometry, type WebGLRenderer,
 } from 'three'
-import type { AudioLevels } from '../../audio/audioTypes'
+import type { Settings } from '../../settings/schema'
+import { applyLighting, VisualInput, type SceneProps as Props } from '../shared/VisualInput'
 import { galaxy } from './config'
 import { Orbit } from './camera'
 import { createFinish } from './finish'
@@ -40,6 +41,7 @@ function prepare(gl: WebGLRenderer) {
   const audio = new Vector4()
   const clock = new Vector4()
   const uniforms = {
+    uStyle: { value: new Vector4() }, uExtras: { value: new Vector2() },
     uAudio: { value: audio }, uClock: { value: clock },
     uWaves: { value: motion.waves }, uRadius: { value: structure.radius },
     uInner: { value: new Color(palette.inner) }, uOuter: { value: new Color(palette.outer) },
@@ -48,6 +50,7 @@ function prepare(gl: WebGLRenderer) {
     uSpiral: { value: new Vector3(structure.winding, structure.pitchOffset, structure.phase) },
   }
   return {
+    input: new VisualInput(),
     uniforms, audio, clock, motion, density, noise, finish, orbit: new Orbit(), budget: new RenderBudget(),
     disk: particleData(Math.round(particles.disk * density)),
     field: particleData(Math.round(particles.field * density), true),
@@ -55,9 +58,16 @@ function prepare(gl: WebGLRenderer) {
   }
 }
 
-type Props = { readLevels: () => AudioLevels; onReady: () => void }
+function applySettings({ uniforms, finish }: ReturnType<typeof prepare>, s: Settings<'Galaxy'>) {
+  applyLighting(finish.uniforms, s, galaxy.bloom)
+  uniforms.uInner.value.set(s.primary)
+  uniforms.uOuter.value.set(s.secondary)
+  uniforms.uGas.value.set(s.accent)
+  uniforms.uStyle.value.set(s.movement, s.expansion, s.core, s.nebula).multiplyScalar(.01)
+  uniforms.uExtras.value.setX(s.particleLight / 100)
+}
 
-export default function Galaxy({ readLevels, onReady }: Props) {
+export default function Galaxy({ settings, readLevels, onReady }: Props) {
   const gl = useThree(state => state.gl)
   const g = useMemo(() => prepare(gl), [gl])
   const ready = useRef(false)
@@ -76,18 +86,24 @@ export default function Galaxy({ readLevels, onReady }: Props) {
   useFrame(({ camera, scene, size, setDpr, viewport }, delta) => {
     const dt = Math.min(delta, 0.1)
     const reduced = g.reduced.matches
-    const m = g.motion
-    m.update(readLevels(), dt, reduced)
-    g.orbit.update(camera, size.width / size.height, m.time, dt, reduced)
+    const s = settings.read('Galaxy')
+    const input = g.input
+    const { motion } = g
+    if (input.changed(s)) applySettings(g, s)
+    const previous = motion.time
+    motion.update(input.sample(readLevels(), s), dt, reduced, s.speed / 100, s.rotation / 100)
+    const phase = input.advanceCamera((motion.time - previous) / (s.speed / 100), s)
+    g.orbit.update(camera, size.width / size.height, phase, dt, reduced || !s.autoCamera, s.cameraSpeed / 100)
 
     if (ready.current) g.budget.observe(delta)
     const dpr = g.budget.resolution(size.width, size.height, devicePixelRatio)
     if (Math.abs(viewport.dpr - dpr) > 0.01) setDpr(dpr)
     const count = g.budget.scale * g.density
-    disk.current?.setDrawRange(0, Math.floor(galaxy.particles.disk * count))
-    field.current?.setDrawRange(0, Math.floor(galaxy.particles.field * count))
-    g.audio.set(m.bass, m.mid, m.high, m.energy)
-    g.clock.set(m.time, m.rotation, gl.domElement.height, count)
+    const fraction = count * (s.density / 100)
+    disk.current?.setDrawRange(0, Math.floor(galaxy.particles.disk * fraction))
+    field.current?.setDrawRange(0, Math.floor(galaxy.particles.field * fraction))
+    g.audio.set(motion.bass, motion.mid, motion.high, motion.energy)
+    g.clock.set(motion.time, motion.rotation, gl.domElement.height, count)
     const { target, quad } = g.finish
     target.setSize(gl.domElement.width, gl.domElement.height)
     gl.setRenderTarget(target)

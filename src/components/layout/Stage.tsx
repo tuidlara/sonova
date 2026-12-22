@@ -1,5 +1,7 @@
-import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 import type { AudioLevels } from '../../audio/audioTypes'
+import type { Universe } from '../../settings/schema'
+import type { VisualStore } from '../../settings/store'
 import artwork from '../../assets/ambient.webp'
 
 const scenes = {
@@ -9,11 +11,9 @@ const scenes = {
   Pulse: lazy(() => import('../../visualizers/pulse/PulseCanvas')),
 }
 
-export type Universe = 'Ambiente' | keyof typeof scenes
-
 type Props = {
   universe: Universe
-  brightness: number
+  settings: VisualStore
   readLevels: () => AudioLevels
   onFailure: () => void
 }
@@ -25,7 +25,7 @@ class SceneBoundary extends Component<{ children: ReactNode; onFailure: () => vo
   render() { return this.state.failed ? null : this.props.children }
 }
 
-function SceneLayer({ universe, name, readLevels, onFailure }: Omit<Props, 'brightness'> & { name: keyof typeof scenes }) {
+function SceneLayer({ universe, name, readLevels, settings, onFailure }: Props & { name: keyof typeof scenes }) {
   const Scene = scenes[name]
   const active = universe === name
   const [ready, setReady] = useState(false)
@@ -48,7 +48,7 @@ function SceneLayer({ universe, name, readLevels, onFailure }: Omit<Props, 'brig
         <div aria-hidden="true" className={visible ? 'scene is-visible' : 'scene'}>
           <SceneBoundary onFailure={fail}>
             <Suspense fallback={null}>
-              <Scene readLevels={readLevels} onReady={() => setReady(true)} onFailure={fail} />
+              <Scene settings={settings} readLevels={readLevels} onReady={() => setReady(true)} onFailure={fail} />
             </Suspense>
           </SceneBoundary>
         </div>
@@ -58,10 +58,15 @@ function SceneLayer({ universe, name, readLevels, onFailure }: Omit<Props, 'brig
   )
 }
 
-export function Stage({ brightness, ...props }: Props) {
+function Artwork({ settings }: Pick<Props, 'settings'>) {
+  const { brightness } = useSyncExternalStore(settings.subscribe, () => settings.read('Ambiente'))
+  return <img src={artwork} alt="" fetchPriority="high" style={{ opacity: brightness / 100 }} />
+}
+
+export function Stage(props: Props) {
   return (
-    <div className="stage" style={{ opacity: brightness / 100 }}>
-      <img src={artwork} alt="" fetchPriority="high" />
+    <div className="stage">
+      <Artwork settings={props.settings} />
       <SceneLayer name="Galaxy" {...props} />
       <SceneLayer name="Fluid" {...props} />
       <SceneLayer name="Tunnel" {...props} />

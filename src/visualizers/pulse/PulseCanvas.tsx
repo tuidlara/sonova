@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { AdditiveBlending, Color, DoubleSide, Vector3, Vector4, type BufferGeometry, type WebGLRenderer } from 'three'
-import type { AudioLevels } from '../../audio/audioTypes'
+import type { Settings } from '../../settings/schema'
+import { applyLighting, VisualInput, type SceneProps as Props } from '../shared/VisualInput'
 import SceneCanvas from '../shared/SceneCanvas'
 import { RenderBudget } from '../shared/RenderBudget'
 import { PulseCamera } from './camera'
@@ -10,7 +11,6 @@ import { createFinish } from './finish'
 import { PulseMotion } from './motion'
 import * as shaders from './shaders'
 
-type Props = { readLevels: () => AudioLevels; onReady: () => void }
 const emission = { transparent: true, depthWrite: false, blending: AdditiveBlending }
 
 function prepare(gl: WebGLRenderer) {
@@ -25,9 +25,11 @@ function prepare(gl: WebGLRenderer) {
     data[i] = seed / 2147483647
   }
   return {
+    input: new VisualInput(),
     motion, count, data, camera: new PulseCamera(), budget: new RenderBudget(pulse.quality),
     finish: createFinish(gl), reduced: matchMedia('(prefers-reduced-motion: reduce)'),
     uniforms: {
+      uStyle: { value: new Vector4() }, uExtras: { value: new Vector3() },
       uClock: { value: new Vector3() }, uAudio: { value: new Vector4() },
       uWaves: { value: motion.waves },
       uViolet: { value: new Color(palette.violet) }, uPink: { value: new Color(palette.pink) },
@@ -41,7 +43,19 @@ function prepare(gl: WebGLRenderer) {
   }
 }
 
-function Pulse({ readLevels, onReady }: Props) {
+function applySettings({ uniforms, finish }: ReturnType<typeof prepare>, s: Settings<'Pulse'>) {
+  applyLighting(finish.uniforms, s, pulse.bloom)
+  uniforms.uViolet.value.set(s.primary)
+  uniforms.uPink.value.set(s.secondary)
+  uniforms.uCoral.value.set(s.accent)
+  finish.uniforms.uViolet.value.copy(uniforms.uViolet.value)
+  finish.uniforms.uPink.value.copy(uniforms.uPink.value)
+  uniforms.uStyle.value.set(s.movement, s.expansion, s.waves, s.filaments).multiplyScalar(.01)
+  uniforms.uExtras.value.setY(s.core / 100)
+  uniforms.uExtras.value.setX(s.particleLight / 100)
+}
+
+function Pulse({ settings, readLevels, onReady }: Props) {
   const gl = useThree(state => state.gl)
   const state = useMemo(() => prepare(gl), [gl])
   const ready = useRef(false)
@@ -59,13 +73,17 @@ function Pulse({ readLevels, onReady }: Props) {
     const { motion, budget, uniforms, finish } = state
     const dt = Math.min(delta, 0.1)
     const reduced = state.reduced.matches
-    motion.update(readLevels(), dt, reduced)
-    state.camera.update(camera, size.width / size.height, dt, reduced)
+    const s = settings.read('Pulse')
+    const input = state.input
+    if (input.changed(s)) applySettings(state, s)
+    motion.update(input.sample(readLevels(), s), dt, reduced, s.speed / 100, s.rotation / 100)
+    uniforms.uExtras.value.setZ(motion.rotation)
+    state.camera.update(camera, size.width / size.height, dt, reduced || !s.autoCamera, s.cameraSpeed / 100)
 
     if (ready.current) budget.observe(delta)
     const dpr = budget.resolution(size.width, size.height, devicePixelRatio)
     if (Math.abs(viewport.dpr - dpr) > 0.01) setDpr(dpr)
-    dust.current?.setDrawRange(0, Math.floor(state.count * budget.scale))
+    dust.current?.setDrawRange(0, Math.floor(state.count * budget.scale * (s.density / 100)))
     uniforms.uClock.value.set(motion.time, motion.impact, gl.domElement.height)
     uniforms.uAudio.value.set(motion.bass, motion.mid, motion.high, motion.energy)
 

@@ -25,11 +25,11 @@ export class PulseCamera extends CameraGestures {
     this.idle = 0
   }
 
-  update(camera: Camera, aspect: number, dt: number, reduced: boolean) {
+  update(camera: Camera, aspect: number, dt: number, reduced: boolean, cameraSpeed = 1) {
     if (!this.pointers.size) this.idle += dt
     this.drift = damp(this.drift, !reduced && this.idle > 2 ? 1 : 0, 2, dt)
-    this.phase += this.drift * dt * c.orbit
-    this.targetYaw += this.drift * dt * c.orbit
+    this.phase += this.drift * dt * c.orbit * cameraSpeed
+    this.targetYaw += this.drift * dt * c.orbit * cameraSpeed
     this.yaw = damp(this.yaw, this.targetYaw, c.damping, dt)
     this.pitch = damp(this.pitch, this.targetPitch + 0.12 * Math.sin(this.phase * 1.7), c.damping, dt)
     this.zoom = damp(this.zoom, this.targetZoom, c.damping, dt)

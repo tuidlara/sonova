@@ -1,19 +1,15 @@
-import type { Universe } from './Stage'
+import type { Universe } from '../../settings/schema'
+import { SettingsPanel, type PanelProps } from '../controls/SettingsPanel'
 import logo from '../../assets/symbol.svg'
 import { Fullscreen } from '../controls/Fullscreen'
 import { Icon } from '../ui/Icon'
 import './header.css'
 
-type HeaderProps = {
-  universe: Universe
+type HeaderProps = PanelProps & {
   onSelect: (value: Universe) => void
-  brightness: number
-  onBrightnessChange: (value: number) => void
-  showPlayer: boolean
-  onShowPlayerChange: (value: boolean) => void
 }
 
-export function Header({ universe, onSelect, brightness, onBrightnessChange, showPlayer, onShowPlayerChange }: HeaderProps) {
+export function Header({ universe, onSelect, ...panel }: HeaderProps) {
   return (
     <header>
       <h1><img src={logo} alt="" />SONOVA</h1>
@@ -35,16 +31,7 @@ export function Header({ universe, onSelect, brightness, onBrightnessChange, sho
         <button className="icon-button" aria-label="Ajustes" title="Ajustes" popoverTarget="settings">
           <Icon name="settings" size={23} />
         </button>
-        <section popover="auto" id="settings" aria-label="Ajustes">
-          <h2>Ajustes</h2>
-          <label htmlFor="brightness">Brilho da cena<output>{brightness}%</output></label>
-          <input id="brightness" type="range" min="15" max="100" value={brightness}
-            onChange={event => onBrightnessChange(event.target.valueAsNumber)} />
-          <label>Mostrar player
-            <input type="checkbox" checked={showPlayer}
-              onChange={event => onShowPlayerChange(event.target.checked)} />
-          </label>
-        </section>
+        <SettingsPanel universe={universe} {...panel} />
         <Fullscreen />
       </nav>
     </header>
