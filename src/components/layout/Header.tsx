@@ -24,13 +24,12 @@ export function Header({ universe, onSelect, brightness, onBrightnessChange, sho
       </button>
       <section popover="auto" id="universes" aria-label="Universos">
         <h2>Universos</h2>
-        {(['Ambiente', 'Galaxy', 'Fluid', 'Tunnel'] as const).map(name => (
+        {(['Ambiente', 'Galaxy', 'Fluid', 'Tunnel', 'Pulse'] as const).map(name => (
           <button key={name} className="universe-option" aria-pressed={name === universe}
             popoverTarget="universes" popoverTargetAction="hide" onClick={() => onSelect(name)}>
             {name}{name === universe && <Icon name="check" size={17} />}
           </button>
         ))}
-        <div className="upcoming">Pulse<small>Em breve</small></div>
       </section>
       <nav aria-label="Exibição">
         <button className="icon-button" aria-label="Ajustes" title="Ajustes" popoverTarget="settings">

@@ -6,6 +6,7 @@ const scenes = {
   Galaxy: lazy(() => import('../../visualizers/galaxy/GalaxyCanvas')),
   Fluid: lazy(() => import('../../visualizers/fluid/FluidCanvas')),
   Tunnel: lazy(() => import('../../visualizers/tunnel/TunnelCanvas')),
+  Pulse: lazy(() => import('../../visualizers/pulse/PulseCanvas')),
 }
 
 export type Universe = 'Ambiente' | keyof typeof scenes
@@ -64,6 +65,7 @@ export function Stage({ brightness, ...props }: Props) {
       <SceneLayer name="Galaxy" {...props} />
       <SceneLayer name="Fluid" {...props} />
       <SceneLayer name="Tunnel" {...props} />
+      <SceneLayer name="Pulse" {...props} />
     </div>
   )
 }

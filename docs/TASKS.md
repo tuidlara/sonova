@@ -2,7 +2,7 @@
 
 ## Project Status
 
-Current phase: Phase 5 — Additional Universes (in progress)
+Current phase: Phase 6 — Interactions & Customization (partially complete)
 
 Overall status: In progress
 
@@ -81,7 +81,7 @@ A complete 3D GALAXY environment reacts visibly and smoothly to music.
 
 ## Phase 5 — Additional Universes
 
-Status: In progress
+Status: Complete
 
 ### FLUID
 - [x] Create the fluid environment.
@@ -96,10 +96,11 @@ Status: In progress
 - [x] Connect audio energy to speed and visual intensity.
 
 ### PULSE
-- [ ] Create concentric rings and geometric structures.
-- [ ] Implement expanding energy waves.
-- [ ] Add rhythmic visual reactions.
-- [ ] Connect audio data to geometric movement.
+- [x] Create a faceted core, interlocking crowns, filament fans and luminous rings.
+- [x] Implement overlapping 3D energy waves triggered by bass attacks.
+- [x] Connect bass, mid, high and overall energy to independent visual responses.
+- [x] Add interactive orbit, zoom, reduced motion and adaptive rendering.
+- [x] Test consecutive attacks, sustained bass, pause, response curves and camera limits.
 
 **Completion criteria:**
 All four universes work independently and react to the same audio engine.
@@ -108,7 +109,7 @@ All four universes work independently and react to the same audio engine.
 
 Status: Partially complete
 
-- [x] Implement universe selection (Ambiente, Galaxy, Fluid and Tunnel).
+- [x] Implement universe selection (Ambiente, Galaxy, Fluid, Tunnel and Pulse).
 - [x] Add smooth transitions between Ambiente, Galaxy and Fluid.
 - [ ] Implement intensity control.
 - [ ] Implement audio sensitivity control.
@@ -129,6 +130,7 @@ Status: Not started
 - [ ] Prevent Ambiente from briefly appearing while another universe loads during a switch.
 - [ ] Investigate jagged edges in Fluid reflections.
 - [ ] Replace the static Ambiente artwork with an animated, music-reactive procedural experience.
+- [ ] Investigate consecutive bass impacts in Tunnel: two rapid kicks sometimes emit only one wave. Evaluate cooldown, smoothing, thresholds, onset detection and audio analysis timing limits. Improve detection without retriggering on sustained bass and check the other universes for similar behavior.
 - [ ] Optimize 3D rendering.
 - [ ] Test different audio files and formats.
 - [ ] Test responsive layouts.
@@ -169,6 +171,4 @@ The project is publicly accessible, documented and ready for portfolio presentat
 
 ## Current Milestone
 
-Build the initial application, upload a local audio file, play it and visualize its frequencies in the GALAXY environment.
-
-Target: First functional audiovisual experience (complete).
+All four primary universes are implemented. Next: interaction and customization controls.
