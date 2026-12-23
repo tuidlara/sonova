@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/useLanguage'
 import { Component, lazy, Suspense, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 import type { TakeImpact } from '../../audio/BassOnsets'
 import type { AudioLevels } from '../../audio/audioTypes'
@@ -31,6 +32,7 @@ class SceneBoundary extends Component<{ children: ReactNode; onFailure: () => vo
 const noImpact = () => undefined
 
 function SceneLayer({ universe, name, readLevels, takeImpact, settings, onFailure }: Props & { name: keyof typeof scenes }) {
+  const { t } = useLanguage()
   const Scene = scenes[name]
   const active = universe === name
   const [ready, setReady] = useState(false)
@@ -59,7 +61,7 @@ function SceneLayer({ universe, name, readLevels, takeImpact, settings, onFailur
           </SceneBoundary>
         </div>
       )}
-      {active && !ready && name !== 'Ambiente' && <div role="status" className="scene-loading">Carregando {name}</div>}
+      {active && !ready && name !== 'Ambiente' && <div role="status" className="scene-loading">{t.scene(name)}</div>}
     </>
   )
 }

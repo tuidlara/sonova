@@ -4,7 +4,6 @@ import type { AudioLevels, PlayerState } from './audioTypes.ts'
 
 const silence: AudioLevels = { bass: 0, mid: 0, high: 0, energy: 0 }
 const emptyTrack = { status: 'empty', name: '', duration: 0, time: 0 } as const
-const invalidFile = 'Não foi possível abrir a faixa. Escolha um áudio válido e compatível com o navegador.'
 
 function createGraph(media: HTMLAudioElement) {
   const context = new AudioContext()
@@ -155,7 +154,7 @@ export class AudioEngine {
     const audioName = /\.(mp3|wav|ogg|oga|opus|flac|m4a|aac|weba|aiff?)$/i.test(file.name)
     const unknownType = !file.type || file.type === 'application/octet-stream'
     if (!file.size || (!audioType && !audioName && !unknownType)) {
-      this.publish({ error: invalidFile })
+      this.publish({ error: 'invalidFile' })
       return
     }
 
@@ -168,7 +167,7 @@ export class AudioEngine {
 
   private failTrack() {
     this.releaseTrack()
-    this.publish({ ...emptyTrack, error: invalidFile })
+    this.publish({ ...emptyTrack, error: 'invalidFile' })
   }
 
   clearError() {
@@ -194,7 +193,7 @@ export class AudioEngine {
     } catch {
       if (request !== this.request) return
       this.pause()
-      this.publish({ error: 'Não foi possível reproduzir. Tente novamente ou escolha outra faixa.' })
+      this.publish({ error: 'playbackFailed' })
     }
   }
 

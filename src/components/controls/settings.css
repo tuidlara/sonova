@@ -62,6 +62,32 @@
   scrollbar-color: #77708a66 transparent;
 }
 
+.language {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 49px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--small);
+  color: #d8d5e5;
+}
+.language select {
+  font: inherit;
+  color: #ded5ff;
+  background: #ffffff08;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 10px;
+  cursor: pointer;
+  color-scheme: dark;
+}
+.language select:hover { border-color: var(--accent); }
+.language option { background: #1d1b2a; }
+@media (pointer: coarse) {
+  .language { min-height: 54px; }
+  .language select { min-height: 44px; }
+}
+
 #settings details + details { border-top: 1px solid var(--line); }
 #settings summary {
   list-style: none;

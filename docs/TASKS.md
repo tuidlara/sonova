@@ -174,13 +174,14 @@ SONOVA feels like a complete, polished and reliable product.
 
 ## Internationalization — High priority, mandatory before public release
 
-Status: Not started. Schedule after visual and musical refinement, before public release.
+The interface is localized. Public documentation remains pending.
 
-- [ ] Default to English regardless of browser language; offer Brazilian Portuguese and Spanish.
-- [ ] Provide a discreet, accessible language selector and persist the preference in localStorage.
-- [ ] Centralize translations in an extensible catalog instead of scattering UI strings throughout the code.
-- [ ] Translate the entire interface, customization controls, error messages, tooltips, accessibility text and preset management flows. Use locale-appropriate value formatting where needed.
-- [ ] Preserve artistic universe and official preset names in English; never translate user-defined preset names.
+- [x] Default to English regardless of browser language and offer Brazilian Portuguese and Spanish.
+- [x] Add a labeled language selector in Settings and persist the choice under `sonova.language`.
+- [x] Centralize typed translations in `src/i18n` with English fallback for missing messages and invalid locales.
+- [x] Translate player states, controls, errors, tooltips, accessibility text and preset management. Localize percentages and decimal values.
+- [x] Preserve SONOVA, universe names, official presets and user-defined names.
+- [x] Verify language changes during playback, document language, reload persistence and desktop and mobile layouts in Chrome with emulated viewports.
 - [ ] Prepare the README and public documentation in English for launch.
 
 ## Phase 8 — Documentation & Release
@@ -212,4 +213,4 @@ The project is publicly accessible, documented and ready for portfolio presentat
 
 ## Current Milestone
 
-Five audiovisual experiences and 20 official presets are available. Continue visual and musical polish before internationalization and release.
+Five audiovisual experiences and 20 official presets are available in a three-language interface. Visual and musical polish and public documentation remain open.

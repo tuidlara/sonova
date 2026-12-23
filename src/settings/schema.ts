@@ -1,3 +1,4 @@
+import type { Label } from '../i18n/en.ts'
 import { ambient } from '../visualizers/ambient/config.ts'
 import { galaxy } from '../visualizers/galaxy/config.ts'
 import { fluid } from '../visualizers/fluid/config.ts'
@@ -6,36 +7,36 @@ import { pulse } from '../visualizers/pulse/config.ts'
 
 export type Group = 'appearance' | 'audio' | 'motion' | 'particles' | 'specific'
 
-function range(label: string, group: Group = 'specific', max = 180, min = 0) {
+function range(label: Label, group: Group = 'specific', max = 180, min = 0) {
   return { label, group, initial: 100, min, max, kind: 'range' } as const
 }
 
-function color(label: string, initial: string) {
+function color(label: Label, initial: string) {
   return { label, initial, group: 'appearance', kind: 'color' } as const
 }
 
 function visual(primary: string, secondary: string, accent: string, background: string) {
   return {
-    primary: color('Primária', primary),
-    secondary: color('Secundária', secondary),
-    accent: color('Destaque', accent),
-    background: color('Fundo', background),
-    brightness: range('Brilho da cena', 'appearance', 150, 15),
-    bloom: range('Bloom', 'appearance', 200),
-    response: range('Resposta musical', 'audio'),
-    bass: range('Graves', 'audio', 200),
-    mid: range('Médios', 'audio', 200),
-    high: range('Agudos', 'audio', 200),
-    speed: range('Velocidade', 'motion', 200, 10),
-    movement: range('Amplitude', 'motion', 150),
-    autoCamera: { kind: 'toggle', initial: true, group: 'motion', label: 'Câmera automática' } as const,
-    cameraSpeed: range('Velocidade da câmera', 'motion', 200, 10),
+    primary: color('primary', primary),
+    secondary: color('secondary', secondary),
+    accent: color('accent', accent),
+    background: color('background', background),
+    brightness: range('brightness', 'appearance', 150, 15),
+    bloom: range('bloom', 'appearance', 200),
+    response: range('response', 'audio'),
+    bass: range('bass', 'audio', 200),
+    mid: range('mid', 'audio', 200),
+    high: range('high', 'audio', 200),
+    speed: range('speed', 'motion', 200, 10),
+    movement: range('movement', 'motion', 150),
+    autoCamera: { kind: 'toggle', initial: true, group: 'motion', label: 'autoCamera' } as const,
+    cameraSpeed: range('cameraSpeed', 'motion', 200, 10),
   }
 }
 
 const particles = {
-  density: range('Densidade', 'particles', 100),
-  particleLight: range('Brilho das partículas', 'particles', 200),
+  density: range('density', 'particles', 100),
+  particleLight: range('particleLight', 'particles', 200),
 }
 
 const a = ambient.palette, g = galaxy.palette, f = fluid.palette, t = tunnel.palette, p = pulse.palette
@@ -43,43 +44,43 @@ const a = ambient.palette, g = galaxy.palette, f = fluid.palette, t = tunnel.pal
 export const schema = {
   Ambiente: {
     ...visual(a.violet, a.blue, a.pink, a.background), ...particles,
-    height: range('Altura das ondas', 'specific', 145, 35),
-    ripples: range('Ondulações'),
-    depth: range('Profundidade das camadas', 'specific', 145, 40),
-    shimmer: range('Cintilação'),
-    atmosphere: range('Névoa luminosa'),
+    height: range('height', 'specific', 145, 35),
+    ripples: range('ripples'),
+    depth: range('depth', 'specific', 145, 40),
+    shimmer: range('shimmer'),
+    atmosphere: range('atmosphere'),
   },
   Galaxy: {
     ...visual(g.inner, g.outer, g.gas, g.background), ...particles,
-    rotation: range('Rotação do disco', 'specific', 200),
-    core: range('Luz do núcleo'),
-    nebula: range('Nebulosas'),
-    expansion: range('Expansão do disco', 'specific', 125, 65),
+    rotation: range('diskRotation', 'specific', 200),
+    core: range('core'),
+    nebula: range('nebula'),
+    expansion: range('diskExpansion', 'specific', 125, 65),
   },
   Fluid: {
     ...visual(f.cyan, f.violet, f.pearl, f.background),
     // A completely flat surface loses the reflections that define Fluid.
-    movement: range('Amplitude', 'motion', 150, 35),
-    turbulence: range('Ondulação', 'specific', 150),
-    reflection: range('Reflexos'),
-    iridescence: range('Iridescência'),
-    detail: range('Tramas da superfície'),
+    movement: range('movement', 'motion', 150, 35),
+    turbulence: range('turbulence', 'specific', 150),
+    reflection: range('reflection'),
+    iridescence: range('iridescence'),
+    detail: range('detail'),
   },
   Tunnel: {
     ...visual(t.blue, t.violet, t.magenta, t.background), ...particles,
-    curvature: range('Curvatura', 'specific', 140),
-    twist: range('Torção', 'specific', 150),
-    waves: range('Ondas de energia'),
-    arches: range('Luz dos arcos'),
-    trails: range('Rastros de luz'),
+    curvature: range('curvature', 'specific', 140),
+    twist: range('twist', 'specific', 150),
+    waves: range('waves'),
+    arches: range('arches'),
+    trails: range('trails'),
   },
   Pulse: {
     ...visual(p.violet, p.pink, p.coral, p.background), ...particles,
-    rotation: range('Rotação das coroas', 'specific', 200),
-    expansion: range('Expansão das lâminas', 'specific', 125, 70),
-    waves: range('Ondas de energia'),
-    core: range('Luz do núcleo'),
-    filaments: range('Filamentos'),
+    rotation: range('crownRotation', 'specific', 200),
+    expansion: range('bladeExpansion', 'specific', 125, 70),
+    waves: range('waves'),
+    core: range('core'),
+    filaments: range('filaments'),
   },
 }
 

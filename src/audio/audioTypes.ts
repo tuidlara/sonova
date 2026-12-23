@@ -12,5 +12,5 @@ export type PlayerState = Readonly<{
   time: number
   volume: number
   muted: boolean
-  error: string | null
+  error: 'invalidFile' | 'playbackFailed' | null
 }>

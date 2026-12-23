@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/useLanguage'
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { AudioEngine } from '../audio/AudioEngine'
 import { Header } from '../components/layout/Header'
@@ -12,6 +13,7 @@ const AudioDebug = import.meta.env.DEV && new URLSearchParams(location.search).h
   : null
 
 export function App() {
+  const { t } = useLanguage()
   const [universe, setUniverse] = useState<Universe>('Ambiente')
   const [sceneError, setSceneError] = useState<'visible' | 'dismissed' | null>(null)
   const [settings] = useState(browserSettings)
@@ -47,11 +49,11 @@ export function App() {
           takeImpact={engine.takeImpact} onFailure={() => { setUniverse('Ambiente'); setSceneError('visible') }} />
         {sceneError === 'visible' && (
           <div className="notice" role="alert">
-            Exibindo o Ambiente estático. Verifique o suporte a WebGL 2 e selecione o universo para tentar novamente.
-            <button onClick={() => setSceneError('dismissed')}>Fechar</button>
+            {t.fallback}
+            <button onClick={() => setSceneError('dismissed')}>{t.close}</button>
           </div>
         )}
-        {dragging && <div className="drop-zone">Solte o áudio aqui</div>}
+        {dragging && <div className="drop-zone">{t.drop}</div>}
         {AudioDebug && <Suspense fallback={null}><AudioDebug readLevels={engine.readLevels} /></Suspense>}
       </main>
       {showPlayer && <Player engine={engine} />}

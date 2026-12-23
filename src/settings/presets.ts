@@ -28,11 +28,11 @@ export function cleanName(raw: string) {
 
 export function nameError(universe: PresetUniverse, name: string, items: readonly CustomPreset[], except?: string) {
   if (!name || name.length > nameLimit || /[\p{Cc}\p{Cf}]/u.test(name)) {
-    return 'Use um nome visível de até ' + nameLimit + ' caracteres.'
+    return 'invalidName'
   }
   const duplicate = (item: Preset) => item.universe === universe && item.id !== except &&
     item.name.toLocaleLowerCase('pt-BR') === name.toLocaleLowerCase('pt-BR')
-  if (official[universe].some(duplicate) || items.some(duplicate)) return 'Esse nome já está em uso.'
+  if (official[universe].some(duplicate) || items.some(duplicate)) return 'duplicateName'
   return null
 }
 

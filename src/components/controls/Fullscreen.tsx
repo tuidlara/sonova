@@ -1,7 +1,9 @@
+import { useLanguage } from '../../i18n/useLanguage'
 import { useEffect, useState } from 'react'
 import { Icon } from '../ui/Icon'
 
 export function Fullscreen() {
+  const { t } = useLanguage()
   const [active, setActive] = useState(Boolean(document.fullscreenElement))
   const [error, setError] = useState(false)
 
@@ -25,13 +27,13 @@ export function Fullscreen() {
     }
   }
 
-  const label = active ? 'Sair da tela cheia' : 'Tela cheia'
+  const label = active ? t.exitFullscreen : t.fullscreen
   return (
     <>
       <button className="icon-button" title={label} aria-label={label} onClick={toggle}>
         <Icon name={active ? 'shrink' : 'expand'} size={23} />
       </button>
-      {error && <span className="notice" role="alert">Tela cheia indisponível.</span>}
+      {error && <span className="notice" role="alert">{t.fullscreenError}</span>}
     </>
   )
 }

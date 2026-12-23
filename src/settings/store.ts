@@ -69,10 +69,10 @@ export function createSettings(storage?: StorageAccess) {
   }
 
   // Only user presets live in items. Every mutation is scoped by universe and ID.
-  function manage(universe: PresetUniverse, action: PresetAction): string | null {
-    if (!Object.hasOwn(official, universe)) return 'Universo sem presets.'
+  function manage(universe: PresetUniverse, action: PresetAction) {
+    if (!Object.hasOwn(official, universe)) return 'noPresets'
     const target = action.type === 'create' ? undefined : items.find(p => p.universe === universe && p.id === action.id)
-    if (action.type !== 'create' && !target) return 'Preset não encontrado.'
+    if (action.type !== 'create' && !target) return 'notFound'
     const name = 'name' in action ? cleanName(action.name) : ''
     if ('name' in action) {
       const error = nameError(universe, name, items, target?.id)
@@ -82,7 +82,7 @@ export function createSettings(storage?: StorageAccess) {
     const now = Date.now()
     if (action.type === 'create') {
       if (items.filter(p => p.universe === universe).length >= presetLimit) {
-        return 'Limite de ' + presetLimit + ' presets por universo atingido.'
+        return 'limitReached'
       }
       const preset: CustomPreset = Object.freeze({
         id: newPresetId(), universe, name, kind: 'custom', version: presetVersion,

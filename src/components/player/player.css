@@ -162,7 +162,7 @@
 @media (max-width: 425px) {
   .artwork { display: none; }
   .volume input { width: 54px; }
-  .player[data-status=empty] .track-state { white-space: normal; }
+  .track-state { white-space: normal; }
 }
 
 @media (max-width: 355px) {
