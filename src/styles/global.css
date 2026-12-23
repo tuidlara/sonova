@@ -23,7 +23,7 @@ body {
   position: relative;
 }
 
-main { flex: 1; min-height: 120px; pointer-events: none; }
+main { flex: 1; min-height: 0; pointer-events: none; }
 
 .stage {
   position: absolute;
@@ -32,6 +32,7 @@ main { flex: 1; min-height: 120px; pointer-events: none; }
   overflow: hidden;
   display: grid;
   place-items: center;
+  background: radial-gradient(ellipse at center, #18152c, var(--ink) 72%);
 }
 
 .stage > * { grid-area: 1 / 1; }
@@ -66,7 +67,7 @@ button {
 }
 
 button:disabled { cursor: not-allowed; }
-button:enabled:active { transform: scale(.96); }
+button:enabled:active { transform: scale(.97); transition-duration: 80ms; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 @media (max-aspect-ratio: 1) {
@@ -84,6 +85,7 @@ button:enabled:active { transform: scale(.96); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
+  button:enabled:active, .swatch:hover input { transform: none !important; }
 }
 
 .scene {
@@ -91,25 +93,30 @@ button:enabled:active { transform: scale(.96); }
   inset: 0;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 750ms cubic-bezier(.35,0,.25,1);
+  transition: opacity 200ms ease-in;
 }
-.scene.is-visible { opacity: 1; pointer-events: auto; }
+.scene.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 420ms cubic-bezier(.22,.61,.36,1);
+}
 .scene canvas { touch-action: none; cursor: grab; }
 .scene canvas:active { cursor: grabbing; }
 main .notice { pointer-events: auto; }
-main .notice button { display: block; color: var(--accent); }
+.notice button { display: block; color: var(--accent); }
 .scene-loading {
   position: absolute;
-  top: calc(var(--edge) + 64px);
+  top: 50%;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   padding: 8px 16px;
   border-radius: 30px;
   background: var(--glass);
   font-size: var(--small);
   white-space: nowrap;
-  animation: reveal var(--ease);
+  animation: loading-in var(--ease);
 }
+@keyframes loading-in { from { opacity: 0; } }
 .scene-loading::before {
   content: '';
   display: inline-block;

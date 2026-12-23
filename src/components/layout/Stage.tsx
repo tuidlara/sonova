@@ -31,39 +31,56 @@ class SceneBoundary extends Component<{ children: ReactNode; onFailure: () => vo
 
 const noImpact = () => undefined
 
-function SceneLayer({ universe, name, readLevels, takeImpact, settings, onFailure }: Props & { name: keyof typeof scenes }) {
+function SceneLayer({ universe, name, readLevels, takeImpact, settings, onFailure }: Props & { name: Universe }) {
   const { t } = useLanguage()
   const Scene = scenes[name]
   const active = universe === name
   const [ready, setReady] = useState(false)
-  const visible = ready && active
-  function fail() {
-    setReady(false)
-    if (active) onFailure()
-  }
+  const [failed, setFailed] = useState(false)
+  const [loading, setLoading] = useState(false)
+
+  // WebGL callbacks may arrive after another scene has been selected.
+  // Keep their results local to this keyed layer.
+  useEffect(() => {
+    if (active && failed) onFailure()
+  }, [active, failed, onFailure])
 
   useEffect(() => {
-    if (active || !ready) return
-    const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 800
-    const timer = window.setTimeout(() => setReady(false), delay)
+    if (ready || !active) return
+    const timer = window.setTimeout(() => setLoading(true), 300)
     return () => window.clearTimeout(timer)
   }, [active, ready])
 
+  const fail = () => setFailed(true)
   return (
     <>
-      {(active || ready) && (
-        <div aria-hidden="true" className={visible ? 'scene is-visible' : 'scene'}>
-          <SceneBoundary onFailure={fail}>
-            <Suspense fallback={null}>
-              <Scene settings={settings} readLevels={readLevels} takeImpact={active ? takeImpact : noImpact}
-                onReady={() => setReady(true)} onFailure={fail} />
-            </Suspense>
-          </SceneBoundary>
-        </div>
-      )}
-      {active && !ready && name !== 'Ambiente' && <div role="status" className="scene-loading">{t.scene(name)}</div>}
+      <div aria-hidden="true" className={ready && active ? 'scene is-visible' : 'scene'}>
+        <SceneBoundary onFailure={fail}>
+          <Suspense fallback={null}>
+            <Scene settings={settings} readLevels={readLevels} takeImpact={active ? takeImpact : noImpact}
+              onReady={() => setReady(true)} onFailure={fail} />
+          </Suspense>
+        </SceneBoundary>
+      </div>
+      {active && loading && !ready && <div role="status" className="scene-loading">{t.scene(name)}</div>}
     </>
   )
+}
+
+function SceneSwitch(props: Props) {
+  const { universe } = props
+  const [mounted, setMounted] = useState(universe)
+
+  // Coalesce rapid selections during fade-out. Only mount the latest
+  // destination, then let its first rendered frame trigger the fade-in.
+  useEffect(() => {
+    if (mounted === universe) return
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const timer = window.setTimeout(() => setMounted(universe), reduced ? 80 : 220)
+    return () => window.clearTimeout(timer)
+  }, [mounted, universe])
+
+  return <SceneLayer key={mounted} name={mounted} {...props} />
 }
 
 function Artwork({ settings }: Pick<Props, 'settings'>) {
@@ -74,12 +91,7 @@ function Artwork({ settings }: Pick<Props, 'settings'>) {
 export function Stage({ staticOnly, ...props }: Props & { staticOnly: boolean }) {
   return (
     <div className="stage">
-      <Artwork settings={props.settings} />
-      {!staticOnly && <SceneLayer name="Ambiente" {...props} />}
-      <SceneLayer name="Galaxy" {...props} />
-      <SceneLayer name="Fluid" {...props} />
-      <SceneLayer name="Tunnel" {...props} />
-      <SceneLayer name="Pulse" {...props} />
+      {staticOnly ? <Artwork settings={props.settings} /> : <SceneSwitch {...props} />}
     </div>
   )
 }

@@ -51,10 +51,17 @@
   border-radius: 11px;
   color: #e7e4f1;
   background: #ffffff04;
-  transition: border-color var(--ease), background var(--ease);
+  transition: border-color var(--ease), background var(--ease), transform var(--ease);
 }
-.preset-choice[aria-pressed=true] { background: #b8a8ff14; border-color: #bdaaffb3; }
-.preset-choice svg { margin-left: auto; color: var(--accent); flex: none; }
+.preset-choice:hover { border-color: #bdaaff66; }
+.preset-choice[aria-pressed=true] { background: #b8a8ff1c; border-color: #bdaaffb3; }
+.preset-choice svg {
+  margin-left: auto;
+  color: var(--accent);
+  flex: none;
+  animation: confirm-preset var(--ease);
+}
+@keyframes confirm-preset { from { opacity: 0; transform: scale(.75); } }
 .preset-choice i {
   width: 32px;
   aspect-ratio: 1;
@@ -125,7 +132,7 @@
 }
 
 @media (max-width: 670px) and (min-height: 491px) {
-  #settings:has(.presets) { max-height: clamp(310px, 43dvh, 420px); }
+  #settings:has(.presets[open]) { max-height: clamp(356px, 43dvh, 420px); }
   .presets button.preset-choice { gap: 5px; }
 }
 @media (max-width: 365px) {

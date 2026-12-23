@@ -33,7 +33,12 @@ export function Fullscreen() {
       <button className="icon-button" title={label} aria-label={label} onClick={toggle}>
         <Icon name={active ? 'shrink' : 'expand'} size={23} />
       </button>
-      {error && <span className="notice" role="alert">{t.fullscreenError}</span>}
+      {error && (
+        <div className="notice" role="alert">
+          {t.fullscreenError}
+          <button onClick={() => setError(false)}>{t.close}</button>
+        </div>
+      )}
     </>
   )
 }

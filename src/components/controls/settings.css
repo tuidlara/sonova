@@ -8,22 +8,12 @@
   backdrop-filter: blur(12px);
   background: linear-gradient(145deg, #1d1b2aee, #101018f2 72%);
   box-shadow: 0 22px 68px #02020a66, inset 0 1px #ffffff08;
-  opacity: 0;
-  transform: translateX(14px);
-  transition: opacity var(--ease), transform var(--ease),
-    display 200ms allow-discrete, overlay 200ms allow-discrete;
+  --offset: translateX(12px);
+  flex-direction: column;
 }
 
 #settings:popover-open {
   display: flex;
-  flex-direction: column;
-  animation: none;
-  opacity: 1;
-  transform: none;
-}
-
-@starting-style {
-  #settings:popover-open { opacity: 0; transform: translateX(14px); }
 }
 
 .panel-title, .panel-actions, #settings summary, .switch, .panel-title span {
@@ -59,6 +49,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+  scroll-padding-block: 10px;
   scrollbar-color: #77708a66 transparent;
 }
 
@@ -218,10 +209,11 @@
 @media (max-width: 670px) {
   #settings {
     --pad: 16px;
+    --offset: translateY(12px);
     inset: auto 0 max(12px, env(safe-area-inset-bottom));
     width: min(420px, 100vw - 24px);
     margin-inline: auto;
-    max-height: min(43dvh, 420px);
+    max-height: clamp(280px, 43dvh, 420px);
   }
 }
 @media (max-width: 365px) {
@@ -231,7 +223,12 @@
   .panel-actions { gap: 4px; }
 }
 @media (max-height: 490px) {
-  #settings { top: 10px; bottom: auto; max-height: calc(100dvh - 20px); }
+  #settings {
+    --panel-top: calc(max(10px, env(safe-area-inset-top)) + var(--control) + 8px);
+    top: var(--panel-top);
+    bottom: auto;
+    max-height: calc(100dvh - var(--panel-top) - max(10px, env(safe-area-inset-bottom)));
+  }
   .panel-title, .panel-actions { padding-block: 2px; }
 }
 

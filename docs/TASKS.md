@@ -138,7 +138,7 @@ Status: In progress
 - [x] Map real bass, mid, high and energy levels to the waves with independent envelopes and delayed bass propagation.
 - [x] Integrate limited orbit, drag, pinch and wheel controls, reduced motion and adaptive particle and pixel budgets.
 - [x] Add live customization, custom presets and Original, Ocean, Aurora and Dusk, bringing the total to 20 official presets across five experiences.
-- [x] Retain the original artwork for loading and graphics failures without mounting a fallback WebGL renderer.
+- [x] Retain the original artwork for graphics failures without mounting a fallback WebGL renderer.
 - [x] Test procedural generation, audio response, camera interaction, legacy brightness settings and preset persistence.
 
 ### Musical response after 09B
@@ -162,11 +162,17 @@ Production build, lint, TypeScript and all 65 tests passed. New tests cover visu
 
 Short 1920×1080 playback samples at full scale on AMD Radeon graphics stayed near 60 FPS across all five scenes. Median GPU time rose from 9.2 to 11.7 ms for Fluid and from 5.5 to 6.5 ms for Pulse. Physical mobile performance remains unverified. Build, lint, TypeScript and all 70 tests passed.
 
+### Universe transitions and controls
+
+- [x] Fade out the current scene, mount only the latest selection and reveal it after the first frame. Reserve the Ambiente artwork for graphics failures.
+- [x] Delay the localized loading indicator for short waits and respect reduced motion.
+- [x] Refine panel transitions, compact layout spacing and visual feedback for controls and preset selection.
+- [x] Check all five scenes and rapid switches during playback of *Friday, I’m In Luv* in Chrome. Verify fallback and recovery after simulated WebGL context loss.
+- [x] Verify desktop fullscreen entry and exit, dismissible fullscreen errors and panel layouts in all three languages across desktop and emulated mobile viewports.
+
 ### Remaining polish
 
-- [ ] Refine interface spacing and typography.
-- [ ] Improve interface micro-interactions.
-- [ ] Refine transitions between universes: prevent flashes, abrupt visual changes and brief appearances of the Ambiente artwork during loading.
+- [ ] Review typography and spacing across the rest of the interface.
 - [ ] **High priority — Tunnel and Pulse attack precision.** Verify missed and false attacks against manually marked kicks. The shared 09B detector reported only 3 attacks at 48 kHz and 5 at 44.1 kHz on the local *Friday* MP3. Timestamps were consistent at 30, 60 and 120 FPS within each sample rate. The detector is unchanged. Keep consecutive kicks distinct and avoid retriggering on sustained bass.
 - [ ] Review synchronization and visual fatigue over longer listening sessions across more genres and devices.
 - [ ] Optimize 3D rendering.

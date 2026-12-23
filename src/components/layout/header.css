@@ -54,17 +54,27 @@ header:has(#universes:popover-open) .universe svg:last-child { transform: rotate
   background: var(--glass);
   backdrop-filter: blur(26px);
   box-shadow: 0 12px 50px #0005;
-  max-height: calc(100dvh - var(--edge) - 80px);
+  max-height: calc(100dvh - max(var(--edge), env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)) - var(--control) - 14px);
 }
 
-[popover]:popover-open { animation: reveal var(--ease); }
-@keyframes reveal { from { opacity: 0; translate: 0 -5px; } }
+[popover] {
+  --offset: translateY(-7px);
+  opacity: 0;
+  transform: var(--offset);
+  transition: opacity var(--ease), transform var(--ease),
+    display 200ms allow-discrete, overlay 200ms allow-discrete;
+}
+[popover]:not(:popover-open) { pointer-events: none; }
+[popover]:popover-open { opacity: 1; transform: none; }
+@starting-style {
+  [popover]:popover-open { opacity: 0; transform: var(--offset); }
+}
 
 .notice { right: max(var(--inset), env(safe-area-inset-right)); }
 #universes { margin-inline: auto; inset-inline: 0; width: min(240px, 90vw); }
 
 h2 { font-size: 1rem; margin-bottom: 14px; }
-.universe-option[aria-pressed=true] { color: var(--accent); }
+.universe-option[aria-pressed=true] { color: var(--accent); background: #b8a8ff12; }
 
 @media (max-width: 670px) {
   h1 { gap: 7px; font-size: 1rem; letter-spacing: .16em; }

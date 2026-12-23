@@ -27,7 +27,7 @@
 }
 
 .track strong { font-weight: 650; font-size: .95rem; }
-.track-state { font-size: var(--small); color: var(--secondary); }
+.track-state { font-size: var(--small); color: var(--secondary); transition: color var(--ease); }
 
 .artwork {
   display: grid;
@@ -74,6 +74,8 @@
 }
 
 .position { flex: 1; width: 0; }
+.player input[type=range]:enabled:is(:hover, :focus-visible, :active)::-webkit-slider-thumb { background: var(--accent); }
+.player input[type=range]:enabled:is(:hover, :focus-visible, :active)::-moz-range-thumb { background: var(--accent); }
 .position:disabled { cursor: not-allowed; }
 .volume input { width: clamp(64px, 6vw, 105px); }
 
