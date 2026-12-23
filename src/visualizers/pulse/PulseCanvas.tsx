@@ -17,6 +17,7 @@ function prepare(gl: WebGLRenderer) {
   const { palette, geometry } = pulse
   const compact = matchMedia('(pointer: coarse)').matches || navigator.hardwareConcurrency <= 4
   const motion = new PulseMotion()
+  const clock = new Vector3()
   const count = Math.floor(geometry.particles * (compact ? 0.55 : 1))
   const data = new Float32Array(count * 3)
   let seed = 137
@@ -27,10 +28,10 @@ function prepare(gl: WebGLRenderer) {
   return {
     input: new VisualInput(),
     motion, count, data, camera: new PulseCamera(), budget: new RenderBudget(pulse.quality),
-    finish: createFinish(gl), reduced: matchMedia('(prefers-reduced-motion: reduce)'),
+    finish: createFinish(gl, clock), reduced: matchMedia('(prefers-reduced-motion: reduce)'),
     uniforms: {
       uStyle: { value: new Vector4() }, uExtras: { value: new Vector3() },
-      uClock: { value: new Vector3() }, uAudio: { value: new Vector4() },
+      uClock: { value: clock }, uAudio: { value: new Vector4() },
       uWaves: { value: motion.waves },
       uViolet: { value: new Color(palette.violet) }, uPink: { value: new Color(palette.pink) },
       uCoral: { value: new Color(palette.coral) }, uPearl: { value: new Color(palette.pearl) },

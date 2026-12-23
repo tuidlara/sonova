@@ -44,6 +44,9 @@ export function createFinish(gl: WebGLRenderer) {
         vec2 uv = vUv - 0.5;
         float vignette = 1.-smoothstep(0.13,0.75,length(uv))*0.64;
         vec3 color = (scene + uLighting.y*halo) * vignette * uLighting.x;
+        // Compress all channels together to retain the hue of bright dust and stars.
+        float peak = max(color.r,max(color.g,color.b));
+        color /= 1.+.22*max(peak-1.,0.);
         color = 1.-exp(-color);
         color = pow(color, vec3(1.23)) + uBackground*(0.35+0.65*vignette);
         gl_FragColor = vec4(color,1.);

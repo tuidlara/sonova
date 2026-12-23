@@ -11,8 +11,8 @@ export const pulse = {
   waves: { count: 10, strength: 1, duration: 0.68 },
   bloom: 0.53,
   camera: {
-    fov: 40, distance: 11.35, minZoom: 0.58, maxZoom: 1.45,
-    pitch: 0.25, orbit: 0.065, drag: 4.5, damping: 8,
+    fov: 40, distance: 10.65, minZoom: 0.58, maxZoom: 1.45,
+    pitch: 0.28, orbit: 0.065, drag: 4.5, damping: 8,
   },
   quality: { windowSeconds: 2, lowFps: 43, highFps: 57, minimum: 0.55, maxDpr: 1.65, pixelBudget: 2200000 },
 }

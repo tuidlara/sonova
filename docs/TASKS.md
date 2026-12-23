@@ -152,14 +152,22 @@ With the Original presets, the 10th–90th percentile spread of the visual bass 
 
 Production build, lint, TypeScript and all 65 tests passed. New tests cover visual contrast across frame rates, Galaxy and Fluid timing, and Tunnel speed without impacts.
 
+### Visual refinement
+
+- [x] Investigate jagged Fluid reflections. Align mesh rows with the folds, stabilize the pressure gradient and filter reflections at pixel scale. Enable multisampling for Fluid only.
+- [x] Improve Pulse immersion with responsive crystal framing, layered dust, soft lateral light and gradual wave dissipation.
+- [x] Give Ambiente stronger contrast between quiet and intense passages through traveling crests, particle currents and depth.
+- [x] Preserve color in Galaxy highlights and refine Tunnel bevel lighting and distance haze.
+- [x] Compare all five scenes in Chrome before and after the changes, at rest and with *Friday, I’m In Luv*. Check 960×540 at full scale and an emulated 360×680 viewport at the adaptive quality floor. Exercise all 20 official presets during playback.
+
+Short 1920×1080 playback samples at full scale on AMD Radeon graphics stayed near 60 FPS across all five scenes. Median GPU time rose from 9.2 to 11.7 ms for Fluid and from 5.5 to 6.5 ms for Pulse. Physical mobile performance remains unverified. Build, lint, TypeScript and all 70 tests passed.
+
 ### Remaining polish
 
 - [ ] Refine interface spacing and typography.
 - [ ] Improve interface micro-interactions.
 - [ ] Refine transitions between universes: prevent flashes, abrupt visual changes and brief appearances of the Ambiente artwork during loading.
-- [ ] Investigate jagged edges in Fluid reflections.
 - [ ] **High priority — Tunnel and Pulse attack precision.** Verify missed and false attacks against manually marked kicks. The shared 09B detector reported only 3 attacks at 48 kHz and 5 at 44.1 kHz on the local *Friday* MP3. Timestamps were consistent at 30, 60 and 120 FPS within each sample rate. The detector is unchanged. Keep consecutive kicks distinct and avoid retriggering on sustained bass.
-- [ ] **Medium priority — Pulse immersion.** The approved crystalline composition has considerable negative space. Explore a moderately larger apparent structure, initial framing, particles at multiple depths including subtle foreground particles, longer-range waves with gradual dissipation and restrained procedural atmospheric light. Preserve geometric identity and performance; avoid clutter and excessive bloom.
 - [ ] Review synchronization and visual fatigue over longer listening sessions across more genres and devices.
 - [ ] Optimize 3D rendering.
 - [ ] Test different audio files and formats.

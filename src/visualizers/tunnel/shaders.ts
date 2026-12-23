@@ -107,7 +107,8 @@ void main() {
     float light = falloff*(0.25+0.75*facet);
     col = hueColor*(0.006+0.065*light + 0.038*facet*facet)*(1.-smoothstep(0.26,0.98,v));
     col += hueColor*(2.6*rim + 0.82*band*notches + 0.18*line(v-0.09,0.12))*(0.12+light);
-    col += uIce*rim*light*1.1;
+    // Let the bevel catch the same light as the illuminated edge.
+    col += uIce*light*(1.1*rim + .32*band*facet);
     col += uAmber*line(v-0.63,0.027)*smoothstep(0.56,0.79,slat)*pow(1.-lantern,5.)*1.8;
     float cut = abs(sin(6.*a+0.53*sin(7.*s)+0.22*v));
     float etch = line(cut-0.36,0.019) + 0.41*line(cut-0.43,0.01);
@@ -137,9 +138,9 @@ void main() {
   #ifdef ARCH
     col *= uStyle.z;
   #endif
-  float haze = smoothstep(6.,54.,d);
+  float haze = smoothstep(8.,59.,d);
   col += hueColor*haze*(1.-haze)*(0.15+energy*0.26);
-  gl_FragColor = vec4(mix(col,uHorizon,haze*haze*haze),1.);
+  gl_FragColor = vec4(mix(col,uHorizon,haze*haze),1.);
 }
 `
 

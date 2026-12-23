@@ -18,7 +18,7 @@ function prepare() {
     input: new VisualInput(),
     motion, camera: new FluidCamera(), budget: new RenderBudget(fluid.quality),
     reduced: matchMedia('(prefers-reduced-motion: reduce)'),
-    segments: compact ? 168 : 240,
+    segments: compact ? 208 : 336,
     uniforms: {
       uStyle: { value: new Vector4() }, uLighting: { value: new Vector2() },
       uClock: { value: new Vector2() }, uAudio: { value: new Vector4() },
@@ -86,7 +86,7 @@ function Fluid({ settings, readLevels, onReady }: Props) {
 
 export default function FluidCanvas({ onFailure, ...props }: Props & { onFailure: () => void }) {
   return (
-    <SceneCanvas fov={fluid.camera.fov} onFailure={onFailure}>
+    <SceneCanvas antialias fov={fluid.camera.fov} onFailure={onFailure}>
       <Fluid {...props} />
     </SceneCanvas>
   )

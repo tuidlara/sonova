@@ -33,7 +33,7 @@ export class PulseCamera extends CameraGestures {
     this.yaw = damp(this.yaw, this.targetYaw, c.damping, dt)
     this.pitch = damp(this.pitch, this.targetPitch + 0.12 * Math.sin(this.phase * 1.7), c.damping, dt)
     this.zoom = damp(this.zoom, this.targetZoom, c.damping, dt)
-    const r = c.distance * this.zoom / Math.min(1, aspect * 1.12)
+    const r = c.distance * this.zoom / Math.min(1, aspect)
     camera.position.setFromSphericalCoords(r, Math.PI / 2 - this.pitch, this.yaw)
     camera.lookAt(0, -0.16, 0)
     camera.rotateZ(-0.13)

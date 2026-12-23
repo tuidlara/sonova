@@ -64,6 +64,14 @@ test('reduced motion attenuates movement, impact and wave strength', () => {
   assert.ok(b.waves[1] < a.waves[1] * .35 && b.impact < a.impact * .35)
 })
 
+test('portrait framing preserves the crystal’s horizontal field of view', () => {
+  const controls = new PulseCamera(), camera = new PerspectiveCamera()
+  controls.update(camera, 1.8, 1 / 60, true)
+  const landscape = camera.position.length()
+  controls.update(camera, .5, 1 / 60, true)
+  assert.ok(Math.abs(camera.position.length() * .5 - landscape) < .001)
+})
+
 test('orbit respects zoom and pitch limits, portrait framing and reduced motion', () => {
   const controls = new PulseCamera(), camera = new PerspectiveCamera()
   const step = (aspect, reduced) => {

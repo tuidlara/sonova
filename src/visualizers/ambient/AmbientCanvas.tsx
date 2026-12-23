@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { AdditiveBlending, Color, DoubleSide, Vector4, type BufferGeometry, type WebGLRenderer } from 'three'
+import { AdditiveBlending, Color, DoubleSide, Vector2, Vector4, type BufferGeometry, type WebGLRenderer } from 'three'
 import type { Settings } from '../../settings/schema'
 import SceneCanvas from '../shared/SceneCanvas'
 import { RenderBudget } from '../shared/RenderBudget'
@@ -24,7 +24,7 @@ function prepare(gl: WebGLRenderer) {
     finish: createFinish(gl), reduced: matchMedia('(prefers-reduced-motion: reduce)'),
     steps: compact ? 144 : 224,
     uniforms: {
-      uTide: { value: motion.tide }, uClock: { value: new Vector4() },
+      uTide: { value: motion.tide }, uClock: { value: new Vector4() }, uFlow: { value: new Vector2() },
       uAudio: { value: new Vector4() }, uShape: { value: new Vector4() }, uDetail: { value: new Vector4() },
       uPrimary: { value: new Color() }, uSecondary: { value: new Color() }, uAccent: { value: new Color() },
     },
@@ -71,6 +71,7 @@ function Ambient({ settings, readLevels, onReady }: SceneProps) {
     uniforms.uDetail.value.setW(Math.sqrt(ambient.particles / (state.count * budget.scale)))
     uniforms.uAudio.value.set(motion.bass, motion.mid, motion.high, motion.energy)
     uniforms.uClock.value.set(motion.time, motion.phase, aspect, gl.domElement.height)
+    uniforms.uFlow.value.set(motion.flow, -motion.returnFlow)
 
     finish.target.setSize(gl.domElement.width, gl.domElement.height)
     gl.setRenderTarget(finish.target)

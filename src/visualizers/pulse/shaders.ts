@@ -33,7 +33,7 @@ vec3 anchor(float i, float side, float layer, vec3 p) {
   a += twist * (1.-2.*layer) + uExtras.z*.043;
   float reach = uStyle.y*(1. + uStyle.x*(.23*bass + .31*hit));
   vec3 root = radial(a-.28*side)*(.49+.34*hit) + vec3(0.,side*.23,0.);
-  vec3 tip = radial(a + side*fold*.24) * mix(2.38+fold, .95+fold*.65, layer);
+  vec3 tip = radial(a + side*fold*.24) * mix(2.55+fold, .95+fold*.65, layer);
   tip.y = side*mix(.88-fold+.26*sin(t*.37), 2.26+fold, layer);
   tip *= reach + .025*highs*sin(i*13.+t*5.);
   vec3 hinge = mix(root,tip,.42) + radial(a-side*.86)*(.52+.21*mids);
@@ -91,7 +91,7 @@ void main() {
   light += (rim+.14*uPearl)*(.46+tip+gleam*(.72+highs*3.))
          * (exp(-edge*1.4)+.12*exp(-edge*.25));
   if (vIndex > sectors*3.-.5) {
-    light = mix(uPearl*1.5,uPink*1.4,smoothstep(.0,.6,abs(vLocal.y)))*(.66+.55*bass+.52*r.x);
+    light = mix(uPearl*1.24,uPink*1.32,smoothstep(.0,.6,abs(vLocal.y)))*(.66+.55*bass+.52*r.x);
     light += uPearl*exp(-edge);
     light *= uExtras.y;
   }
@@ -121,8 +121,8 @@ vec3 path(float u, float id, out vec3 light, out float width) {
     float band = mod(id,3.)-1.;
     float angle = tau*u;
     float age = wave.x;
-    float radius = .48+age*6.6;
-    float amp = uStyle.z*wave.y*smoothstep(0.,.06,age+.012)*(1.-smoothstep(.42,1.,age));
+    float radius = .48+age*7.8;
+    float amp = uStyle.z*wave.y*smoothstep(0.,.06,age+.012)*(1.-smoothstep(.28,1.,age));
     light = mix(uCoral,uPink,age)*amp*(1.3-.91*abs(band));
     width = 1.45+age*1.5;
     return radius*(radial(angle)+vec3(0.,.26*band+.085*sin(angle*6.+age*4.),0.));
@@ -185,24 +185,34 @@ void main() {
 
 export const dustVertex = common + /* glsl */ `
 varying vec3 vLight;
+varying float vBlur;
 void main() {
-  float a = position.x*tau + t*(.02+.09*position.z);
-  float r = .75+position.y*7.5;
+  // A thin orbital belt and a slower outer volume share one draw range.
+  float seed = fract(position.x*73.+position.z*21.);
+  float outer = step(.68,seed);
+  float a = position.x*tau + t*(.02+.09*position.z)*(1.-.67*outer);
+  float r = mix(1.+position.y*8.5, 4.+position.y*11., outer);
   float spark = glint(position.z*245.);
-  vec3 p = radial(a)*r*(1.+hit*.11);
-  p.y = (position.z-.5)*(2.+r)+.48*sin(a*3.+t*.32)+highs*spark*.18;
+  vec3 p = radial(a)*r*(1.+hit*.08);
+  p.y = (position.z-.5)*mix(2.+.52*r, 1.65*r, outer)
+      + .48*sin(a*3.+t*.32)+highs*spark*.18;
   vec4 view = modelViewMatrix*vec4(p,1.);
   gl_Position = projectionMatrix*view;
-  gl_PointSize = clamp((.011+.026*spark)*uClock.z/max(1.,-view.z),1.5,10.);
-  vLight = uExtras.x*mix(uViolet,uCoral,position.x)*(.19+spark*(.95+highs*3.)+.28*energy)
-         * smoothstep(1.,4.,-view.z);
+  float depth = max(1.,-view.z);
+  vBlur = 1.-smoothstep(2.,7.,depth);
+  float size = (.021+.038*spark+.018*outer)*uClock.z/depth;
+  gl_PointSize = clamp(size*(1.+1.6*vBlur),1.65,15.);
+  vec3 tint = mix(uViolet,uCoral,seed);
+  vLight = uExtras.x*tint*(.28+spark*(.95+highs*2.)+.18*energy)
+         * smoothstep(1.8,4.,depth)*(1.-.9*vBlur)*min(1.,size/1.65);
 }
 `
 
 export const dustFragment = /* glsl */ `
 varying vec3 vLight;
+varying float vBlur;
 void main() {
   vec2 q = gl_PointCoord-.5;
-  gl_FragColor = vec4(vLight*exp(-dot(q,q)*17.),1.);
+  gl_FragColor = vec4(vLight*exp(-dot(q,q)*(17.-6.*vBlur)),1.);
 }
 `

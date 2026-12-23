@@ -76,6 +76,25 @@ test('the four response curves are bounded, independent and stable across frame 
   }
 })
 
+test('particles travel faster in intense passages and wrap without moving the tide clock', () => {
+  const calm = { bass: .35, mid: .37, high: .12, energy: .43 }
+  const intense = { bass: .62, mid: .44, high: .3, energy: .67 }
+  const a = new AmbientMotion(), b = new AmbientMotion()
+  for (let i = 0; i < 180; i++) {
+    a.update(calm, 1 / 60)
+    b.update(intense, 1 / 60)
+  }
+  assert.ok(b.flow > 1.4 * a.flow && b.returnFlow > a.returnFlow)
+  assert.ok(b.flow > b.returnFlow && b.returnFlow > 0)
+  assert.equal(a.phase, b.phase)
+
+  const fast = new AmbientMotion()
+  for (let i = 0; i < 3600; i++) fast.update(intense, 1 / 60, false, 2)
+  assert.ok(fast.flow >= 0 && fast.flow < 3.3)
+  assert.ok(fast.returnFlow >= 0 && fast.returnFlow < 3.3)
+  assert.ok(fast.tide.every(v => Math.abs(v - fast.bass) < 1e-5))
+})
+
 test('reduced motion attenuates the flow and all envelopes, including delayed bass', () => {
   const a = new AmbientMotion(), b = new AmbientMotion()
   for (let i = 0; i < 120; i++) {
@@ -83,6 +102,8 @@ test('reduced motion attenuates the flow and all envelopes, including delayed ba
     b.update(loud, 1 / 60, true)
   }
   assert.ok(b.time > 0 && b.time < a.time * .2)
+  assert.ok(b.flow > 0 && b.flow < a.flow * .2)
+  assert.ok(b.returnFlow > 0 && b.returnFlow < a.returnFlow * .2)
   for (const band in silence) assert.ok(b[band] < a[band] * .31)
   assert.ok(b.tide[12] < a.tide[12] * .31)
 })
