@@ -114,8 +114,8 @@ test('preset and extreme gain changes cannot create impacts on a constant signal
     const s = i < 300 ? normalize('Galaxy', {}) : i % 2 ?
       { ...official.Pulse[i % 4].snapshot, response: 180, bass: 200 } :
       { ...official.Tunnel[i % 4].snapshot, bass: 0 }
-    const levels = input.sample(source, s)
     const dt = 1 / 60
+    const levels = input.sample(source, s, dt)
     p.update(levels, dt)
     t.update(levels, dt)
     input.deliver(take, p, s, false)
@@ -133,6 +133,32 @@ test('preset and extreme gain changes cannot create impacts on a constant signal
   input.deliver(() => hits.pop(), p, normalize('Pulse', { bass: 0 }), false)
   assert.equal(hits.length, 0)
   assert.equal(p.impact, 0)
+})
+
+test('visual contrast leaves Galaxy wave timing and Fluid pressure timing intact', () => {
+  const input = new VisualInput()
+  const settings = normalize('Galaxy', {})
+  const galaxy = new GalaxyMotion(), referenceGalaxy = new GalaxyMotion()
+  const fluid = new FluidMotion(), referenceFluid = new FluidMotion()
+  const dt = 1 / 60
+  let changed = false
+  for (const bass of [.54, .74, .54, .74, .12, .68]) {
+    for (let i = 0; i < 15; i++) {
+      const raw = { bass, mid: .43, high: .3, energy: .67 }
+      const visual = input.sample(raw, settings, dt)
+      galaxy.update(visual, dt, false, 1, 1, raw.bass)
+      referenceGalaxy.update(raw, dt)
+      fluid.update(visual, dt, false, 1, raw.bass)
+      referenceFluid.update(raw, dt)
+      changed ||= Math.abs(galaxy.bass - referenceGalaxy.bass) > .01
+      for (let j = 0; j < galaxy.waves.length; j += 2) {
+        assert.equal(galaxy.waves[j], referenceGalaxy.waves[j])
+      }
+      assert.equal(fluid.pressure[0] > 0, referenceFluid.pressure[0] > 0)
+    }
+  }
+  assert.ok(changed)
+  assert.ok(galaxy.waves[3] > 0)
 })
 
 test('a stored preset changes amplitude, never the number or timing of events', () => {

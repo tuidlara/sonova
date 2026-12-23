@@ -25,7 +25,7 @@ vec3 wave(float u, float v, float layer, out vec3 tint) {
   float aspect = uClock.z;
   float x = u * mix(.72,1.07,smoothstep(.38,2.3,aspect));
   float delayed = tide(1.+abs(u)*6.5+(1.-v)*3.+layer*4.);
-  float bend = uShape.x*(.32+.42*mids+.12*energy);
+  float bend = uShape.x*(.32+.58*mids+.09*energy);
   float drift = bend*sin(x*3.1 + v*1.3 - t*.48 + layer*1.9);
   float a = x*4.45+2.35 + .46*t + drift;
   float b = x*7.5+.15 - .31*t + .68*drift;
@@ -36,7 +36,7 @@ vec3 wave(float u, float v, float layer, out vec3 tint) {
   float twist = sin(roll)*v*(1.14-.36*layer) + .34*sin(v*3.4+roll+x*1.5);
   float detail = .13*sin(12.*x+v*3.6+t*.78) + .055*cos(19.*x-v*6.1-t*.53);
   float y = center + twist + uShape.z*(.58+bend)*detail;
-  y *= uShape.y*(1.+.19*bass+.26*delayed);
+  y *= uShape.y*(1.+.29*bass+.18*delayed);
   y += .5*delayed*cos(roll+v) + .21*bend*cos(b-v*3.);
   float z = v*(1.44+.42*cos(roll)) + .52*sin(a+v*1.5) + .75 - layer*2.5;
   z = z*uShape.w + .31*bass + drift;
@@ -46,7 +46,7 @@ vec3 wave(float u, float v, float layer, out vec3 tint) {
   tint = mix(tint,uAccent,blush*(.4+.43*layer+.1*v));
   tint *= 1.-.48*sin(3.14159*side)*vec3(.5,.91,0.);
   tint = mix(tint,vec3(1.),.065*pow(.5+.5*cos(roll+v*2.),4.));
-  tint *= (.96+.65*energy+delayed*.95) * (1.-.27*layer);
+  tint *= (.96+.48*energy+.32*bass+delayed*.78) * (1.-.27*layer);
   tint *= 1.-smoothstep(1.27,1.65,abs(u));
   float width = (3.84-.28*z)*aspect;
   return vec3(width*(u + .042*v*cos(a) + .036*drift),y,z);
@@ -61,7 +61,7 @@ void main() {
   float seed = traits.x;
   float rare = pow(traits.y,10.);
   float flash = pow(.5+.5*sin(seed*218.+t*(1.1+2.7*traits.y)),7.);
-  float glow = uDetail.x*flash*(.32+2.3*highs);
+  float glow = uDetail.x*flash*(.32+2.65*highs);
   bool air = position.z > 1.5;
   float u = position.x + .025*sin(t*.37+seed*7.)*float(air);
   float v = position.y;

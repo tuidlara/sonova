@@ -76,7 +76,7 @@ function Pulse({ settings, readLevels, takeImpact, onReady }: Props) {
     const s = settings.read('Pulse')
     const input = state.input
     if (input.changed(s)) applySettings(state, s)
-    motion.update(input.sample(readLevels(), s), dt, reduced, s.speed / 100, s.rotation / 100)
+    motion.update(input.sample(readLevels(), s, dt), dt, reduced, s.speed / 100, s.rotation / 100)
     input.deliver(takeImpact, motion, s, reduced)
     uniforms.uExtras.value.setZ(motion.rotation)
     state.camera.update(camera, size.width / size.height, dt, reduced || !s.autoCamera, s.cameraSpeed / 100)

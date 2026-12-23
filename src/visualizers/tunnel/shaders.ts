@@ -24,7 +24,7 @@ vec2 track(float s) {
               1.12*sin(3.*s + 0.6) + 0.48*sin(6.*s));
 }
 vec2 center(float s) {
-  return (track(s) - track(scale*uFlight.x))*uShape.x*(0.81 + 0.52*mids);
+  return (track(s) - track(scale*uFlight.x))*uShape.x*(0.81 + 0.68*mids);
 }
 float pressure(float d) {
   float power = 0.;
@@ -65,7 +65,7 @@ void main() {
   float flute = cos(12.*a + 1.6*sin(4.*s));
   float shape = uStyle.x*(0.23*sin(3.*a+5.*s) + (0.16+0.15*mids)*sin(5.*a-8.*s));
   float radius = 3.38 + shape + 0.46*ridge + (0.14-0.11*vault)*flute + 0.23*sin(8.*s);
-  radius += uStyle.x*(0.28*bass + 0.45*wave + highs*0.032*sin(36.*a+40.*s));
+  radius += uStyle.x*(0.38*bass + 0.37*wave + highs*0.032*sin(36.*a+40.*s));
   #ifdef ARCH
     float lip = 0.37 + 0.34*ridge + 0.17*cos(4.*anchor+3.*a) + 0.1*cos(12.*a-5.*anchor);
     lip *= 0.83 + 0.32*cos(15.*anchor);
@@ -132,8 +132,8 @@ void main() {
     float ripple = line(sin(24.*s + 0.47*sin(6.*a-4.*s)),0.044);
     col += hueColor*ripple*0.32*(0.25+bevel);
   #endif
-  col *= (0.89+0.55*energy+0.34*highs*lantern)*(1.+1.55*wave);
-  col += wave*(0.42*hueColor + 0.14*uAmber*lantern);
+  col *= (0.89+0.36*energy+(0.32*bass+0.48*highs)*lantern)*(1.+1.18*wave);
+  col += wave*(0.29*hueColor + 0.11*uAmber*lantern);
   #ifdef ARCH
     col *= uStyle.z;
   #endif

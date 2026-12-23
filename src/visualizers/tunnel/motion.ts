@@ -31,14 +31,14 @@ export class TunnelMotion {
     const s = tunnel.sensitivity
     const low = response(levels.bass, s.bass)
     this.bass = damp(this.bass, low, 14, dt)
-    this.mid = damp(this.mid, response(levels.mid, s.mid), 4, dt)
+    this.mid = damp(this.mid, response(levels.mid, s.mid), 6, dt)
     this.high = damp(this.high, response(levels.high, s.high), 19, dt)
     this.energy = damp(this.energy, response(levels.energy, s.energy), 4.5, dt)
 
     this.boost = damp(this.boost, 0, 4, dt)
     const pace = animationSpeed * (reduced ? 0.16 : 1)
-    const target = tunnel.speed * pace * (1 + this.energy * 2.1 + this.boost * 1.4)
-    this.speed = damp(this.speed, target, 4, dt)
+    const target = tunnel.speed * pace * (1 + this.energy * 1.25 + this.bass * .85 + this.boost * 1.2)
+    this.speed = damp(this.speed, target, 7, dt)
     this.travel = (this.travel + dt * this.speed) % period
     this.flow = (this.flow + dt * pace * (0.8 + this.mid * 1.3 + this.energy)) % span
     for (let i = 0; i < this.fronts.length; i += 2) {

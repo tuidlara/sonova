@@ -28,9 +28,9 @@ float ripple(float r) {
 vec3 flow(vec3 p, float r, float wave) {
   float eddy = sin(1.8*r - time*0.83 + p.z*0.4) * cos(p.x*1.3 + time*0.5);
   float twist = uClock.y + 0.22*sin(time*0.27-r*0.55)/(1.+r*0.25);
-  twist += midBand * (0.14*sin(r*1.55-time) + 0.045*eddy);
+  twist += midBand * (0.19*sin(r*1.55-time) + 0.06*eddy);
   p.xz = turn(mix(uClock.y,twist,uStyle.x)) * p.xz;
-  p.xz *= uStyle.y * (1. + uStyle.x * (bass * (0.034 + 0.13*exp(-r)) + wave * 0.076));
+  p.xz *= uStyle.y * (1. + uStyle.x * (bass * (0.067 + 0.16*exp(-r)) + wave * 0.062));
   p.y += uStyle.x*(eddy * (0.038 + midBand*0.31) + wave*0.28);
   return p;
 }
@@ -56,13 +56,13 @@ void main() {
   #else
     p = flow(p,r,wave);
     p.y *= 1. + 0.45*bass;
-    p.y += uStyle.x * midBand * (seed-0.5) * 0.32*sin(time*2. + traits.z*31.);
+    p.y += uStyle.x * (0.36*midBand + 0.15*sparks) * (seed-0.5)*sin(time*2. + traits.z*31.);
     vec3 tint = mix(uInner,uOuter,smoothstep(1.2,6.9,r));
     tint = mix(tint,uGas,0.7*smoothstep(0.76,1.,seed));
     tint = mix(tint,uCore,0.74*rarity + 0.2*exp(-r*r));
     float fade = 1.-smoothstep(5.6,uRadius+0.4,r);
     float power = (0.048+0.32*seed*seed + 1.1*rarity) * fade;
-    power *= (0.86 + 0.25*flash + sparks*6. + highBand*0.32 + energy*0.48 + wave*3.4);
+    power *= (0.86 + 0.25*flash + sparks*6. + highBand*0.32 + energy*0.48 + wave*2.3);
     power *= 1. - 0.74*exp(-r*r*1.5);
     float size = 1.35 + 1.95*rarity + 0.43*seed;
     vFlare = smoothstep(0.998,1.,traits.y);
@@ -154,7 +154,7 @@ void main() {
   vec3 color = mix(uInner,uOuter,smoothstep(1.,6.8,r+1.2*f));
   color = mix(color,uGas,smoothstep(0.09,0.69,noise(p*0.004).y + 0.28*veins + 0.25*sin(a+0.5*r)));
   color = mix(color,uCore,0.44*exp(-r*r*0.58));
-  float light = arms * gas * (0.09+0.91*dust) * (1.+energy*0.6+ring*3.);
+  float light = arms * gas * (0.09+0.91*dust) * (1.+energy*0.6+ring*2.);
   light *= (0.28+0.72*smoothstep(0.,1.7,r));
   light += edge * (0.002 + 0.038*gas);
   float weight = uLayer==0. ? 0.93 : 0.28;
@@ -176,7 +176,7 @@ void main() {
   vBulge = vec3(dot(position.xy,vec2(normal.y,-normal.x)),
                 dot(position.xy,normal)/width,thickness/width);
   vec4 center = modelViewMatrix * vec4(0.,0.,0.,1.);
-  center.xy += vCoord * (1.+0.35*bass);
+  center.xy += vCoord * (1.+0.49*bass*bass);
   gl_Position = projectionMatrix * center;
 }
 `
@@ -195,6 +195,6 @@ void main() {
   float bulge = exp(-dot(vBulge.xy,vBulge.xy)*3.4) * vBulge.z;
   col += mix(uInner,uCore,0.68)*bulge;
   col += uOuter*exp(-abs(p.y)*19.-abs(p.x)*1.08)*0.33;
-  gl_FragColor = vec4(col*uStyle.z*(1.+1.2*bass+0.28*energy),1.);
+  gl_FragColor = vec4(col*uStyle.z*(1.+1.05*bass+0.24*energy),1.);
 }
 `

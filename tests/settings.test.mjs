@@ -108,13 +108,38 @@ test('visual gains preserve analyzer data, isolate bands and respect saturation'
   const input = new VisualInput()
   const original = Object.freeze({ bass: .6, mid: .25, high: .4, energy: .7 })
   const s = normalize('Tunnel', {})
-  const result = input.sample(original, s)
+  const result = input.sample(original, s, 1 / 60)
   assert.deepEqual(result, original)
   assert.notEqual(result, original)
-  assert.equal(input.sample(original, { ...s, bass: 200, mid: 0, high: 50 }), result)
+  assert.equal(input.sample(original, { ...s, bass: 200, mid: 0, high: 50 }, 1 / 60), result)
   assert.deepEqual(result, { bass: 1, mid: 0, high: .2, energy: .7 })
-  input.sample(original, { ...s, response: 0 })
+  input.sample(original, { ...s, response: 0 }, 1 / 60)
   assert.deepEqual(result, { bass: 0, mid: 0, high: 0, energy: 0 })
+})
+
+test('local contrast follows the music independently of gain, frame rate and pauses', () => {
+  const s = normalize('Pulse', {})
+  const steady = Object.freeze({ bass: .62, mid: .43, high: .3, energy: .67 })
+  const peak = { ...steady, bass: .72 }
+  const valley = { ...steady, bass: .54 }
+  const silence = { bass: 0, mid: 0, high: 0, energy: 0 }
+  const sampleAt = fps => {
+    const input = new VisualInput()
+    const dt = 1 / fps
+    input.sample(steady, s, dt)
+    for (let i = 0; i < fps / 10; i++) input.sample(peak, { ...s, bass: 0 }, dt)
+    const result = input.sample(peak, s, 0)
+    const lifted = result.bass
+    assert.ok(lifted > peak.bass && lifted < 1)
+    assert.deepEqual({ ...result, bass: steady.bass }, steady)
+    assert.ok(input.sample(valley, s, dt).bass < valley.bass)
+    for (let i = 0; i < 5 * fps; i++) input.sample(steady, s, dt)
+    assert.ok(Math.abs(result.bass - steady.bass) < 1e-6)
+    assert.deepEqual(input.sample(silence, s, dt), silence)
+    assert.deepEqual(input.sample(valley, s, dt), valley)
+    return lifted
+  }
+  assert.ok(Math.abs(sampleAt(30) - sampleAt(120)) < 1e-6)
 })
 
 test('camera speed changes integrate without jumps or resetting the angle', () => {

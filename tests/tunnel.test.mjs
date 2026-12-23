@@ -65,6 +65,15 @@ test('envelopes remain independent, bounded and frame rate independent', () => {
   }
 })
 
+test('continuous bass changes speed at constant energy without launching fronts', () => {
+  const motion = new TunnelMotion()
+  for (let i = 0; i < 180; i++) motion.update({ ...loud, bass: .35 }, 1 / 60)
+  const before = motion.speed
+  for (let i = 0; i < 15; i++) motion.update({ ...loud, bass: .7 }, 1 / 60)
+  assert.ok(motion.speed > before + .15)
+  assert.ok(motion.fronts.every((value, i) => i % 2 === 0 || value === 0))
+})
+
 test('reduced motion attenuates speed and impacts, without stopping travel', () => {
   const normal = new TunnelMotion(), reduced = new TunnelMotion()
   normal.strike(1, 0)

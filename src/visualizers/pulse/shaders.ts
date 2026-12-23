@@ -31,7 +31,7 @@ vec3 anchor(float i, float side, float layer, vec3 p) {
   fold *= uStyle.x;
   float twist = side*(.28 + uStyle.x*(.18*sin(t*.27) + .64*mids));
   a += twist * (1.-2.*layer) + uExtras.z*.043;
-  float reach = uStyle.y*(1. + uStyle.x*(.13*bass + .36*hit));
+  float reach = uStyle.y*(1. + uStyle.x*(.23*bass + .31*hit));
   vec3 root = radial(a-.28*side)*(.49+.34*hit) + vec3(0.,side*.23,0.);
   vec3 tip = radial(a + side*fold*.24) * mix(2.38+fold, .95+fold*.65, layer);
   tip.y = side*mix(.88-fold+.26*sin(t*.37), 2.26+fold, layer);
@@ -52,7 +52,7 @@ void main() {
   float side = id < sectors*2. ? floor(id/sectors)*2.-1. : step(sectors*2.5,id)*2.-1.;
   vec3 p = anchor(mod(id,sectors), side, floor(id/(2.*sectors)), position);
   if (id == sectors*3.) {
-    p = position*vec3(.42,1.05,.42)*(1.+.24*bass+.38*hit);
+    p = position*vec3(.42,1.05,.42)*(1.+.33*bass+.38*hit);
     float a = t*.29;
     p.xz = mat2(cos(a),sin(a),-sin(a),cos(a))*p.xz;
   }
@@ -86,7 +86,7 @@ void main() {
   float stripe = abs(fract(vBary.y*18.)-.5);
   float tick = (1.-smoothstep(.03,.14,stripe))*smoothstep(.12,.28,tip);
   light += (dye*.26+uCoral*tick)*(1.-smoothstep(.0,max(.001,fwidth(trace)*1.55),trace));
-  light += uCoral*.28*pow(tip,6.);
+  light += uCoral*(.28+.85*hit)*pow(tip,6.);
   vec3 rim = mix(dye,uCoral,.95*tip);
   light += (rim+.14*uPearl)*(.46+tip+gleam*(.72+highs*3.))
          * (exp(-edge*1.4)+.12*exp(-edge*.25));
@@ -123,8 +123,8 @@ vec3 path(float u, float id, out vec3 light, out float width) {
     float age = wave.x;
     float radius = .48+age*6.6;
     float amp = uStyle.z*wave.y*smoothstep(0.,.06,age+.012)*(1.-smoothstep(.42,1.,age));
-    light = mix(uCoral,uPink,age)*amp*(1.9-abs(band));
-    width = 1.8+age*2.;
+    light = mix(uCoral,uPink,age)*amp*(1.3-.91*abs(band));
+    width = 1.45+age*1.5;
     return radius*(radial(angle)+vec3(0.,.26*band+.085*sin(angle*6.+age*4.),0.));
   #else
     float angle = tau*u;

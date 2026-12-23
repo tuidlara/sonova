@@ -33,11 +33,11 @@ vec3 surface(vec2 p, out vec3 ink) {
   float b = x + 0.62*sin(a*1.43 - t*0.62) + 0.29*cos(y*2.4 + t*0.42);
   float fold = a*2.75 + 1.3*sin(b*0.85 + t*0.34) + t*0.58;
   float vein = a*5.1 + 1.24*sin(b + a*1.8 - t) + 0.43*cos(fold + b);
-  float eddy = uExtras.x*(0.16 + mid*0.23)*sin(vein + 0.6*sin(b*2.3+t));
+  float eddy = uExtras.x*(0.16 + mid*0.29)*sin(vein + 0.6*sin(b*2.3+t));
   float r = length(vec2(x + 0.8, a*1.25));
   float wave = pressure(r);
-  float z = (0.8 + 0.26*bass)*sin(fold + eddy) + eddy
-          + 0.47*cos(b*1.4 - a + 0.47*t) + 0.77*wave + 0.42*bass;
+  float z = (0.8 + 0.36*bass)*sin(fold + eddy) + eddy
+          + 0.47*cos(b*1.4 - a + 0.47*t) + 0.92*wave + 0.32*bass;
   z *= uStyle.x;
   y += 0.6*sin(x*1.15 + t*0.39) + z*(0.34 + 0.21*cos(x*1.5-t*0.3));
   x += 0.42*sin(y*1.44 + z*0.74 + t*0.5);
@@ -103,7 +103,7 @@ void main() {
   float strand = pow(0.5 + 0.5*cos(lace), 5.)*(1.-smoothstep(0.55,2.2,fwidth(lace)));
   color += uStyle.w*mix(tint,uPearl,0.26)*strand*pool*strip(sin(veins*0.46),0.39)*(0.32+high);
   color += mix(uViolet,uCyan,pool)*strip(R.z+0.44,0.056)*0.55;
-  color *= (1.05+energy*0.6+vInk.z*1.2) * pow(smoothstep(-1.35,1.15,vSurface.z),1.6);
+  color *= (1.05+energy*0.6+vInk.z*0.85) * pow(smoothstep(-1.35,1.15,vSurface.z),1.6);
   vec2 uv = vClip.xy/vClip.w;
   color *= 1.-0.91*smoothstep(0.36,1.21,length(uv*vec2(0.79,1.1)));
   gl_FragColor = vec4(uBackground + 1.-exp(-color*uLighting.x),1.);

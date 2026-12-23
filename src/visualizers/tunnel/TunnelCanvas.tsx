@@ -75,7 +75,7 @@ function Tunnel({ settings, readLevels, takeImpact, onReady }: Props) {
     const input = state.input
     if (input.changed(s)) applySettings(state, s)
     const previous = motion.travel
-    motion.update(input.sample(readLevels(), s), dt, reduced, s.speed / 100)
+    motion.update(input.sample(readLevels(), s, dt), dt, reduced, s.speed / 100)
     input.deliver(takeImpact, motion, s, reduced)
     const distance = motion.travel - previous
     const phase = input.advanceCamera(distance < 0 ? distance + period : distance, s)

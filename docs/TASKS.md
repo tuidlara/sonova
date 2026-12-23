@@ -141,16 +141,26 @@ Status: In progress
 - [x] Retain the original artwork for loading and graphics failures without mounting a fallback WebGL renderer.
 - [x] Test procedural generation, audio response, camera interaction, legacy brightness settings and preset persistence.
 
+### Musical response after 09B
+
+- [x] Increase continuous motion around each band's recent average. Keep visual gain and presets separate from the original attack signals.
+- [x] Emphasize Galaxy's spiral arms, stars and core, Fluid's folds, and the amplitude, flow and light of Ambiente's particles.
+- [x] Vary Tunnel's speed, curvature and light between attacks. Give Pulse's crystal blades more reach and reduce the brightness of radial waves in both scenes.
+- [x] Compare all five scenes in Chrome with *Friday, I’m In Luv* (Alok & Alan Fitzpatrick) and *Bad Cat* (Skullbeatz). Check quiet sections, transitions, stronger passages, seeking, pause and track replacement. Replay both tracks through the motion models with all 20 official presets.
+
+With the Original presets, the 10th–90th percentile spread of the visual bass response grew by roughly 80–85% across the five scenes during seconds 80–95 of *Friday*. Median levels changed by about 0.01 or less. This measures the signal sent to the geometry. Visual review used headless WebGL captures from quiet, transitional and intense passages.
+
+Production build, lint, TypeScript and all 65 tests passed. New tests cover visual contrast across frame rates, Galaxy and Fluid timing, and Tunnel speed without impacts.
+
 ### Remaining polish
 
 - [ ] Refine interface spacing and typography.
 - [ ] Improve interface micro-interactions.
 - [ ] Refine transitions between universes: prevent flashes, abrupt visual changes and brief appearances of the Ambiente artwork during loading.
 - [ ] Investigate jagged edges in Fluid reflections.
-- [ ] Investigate consecutive bass impacts in Tunnel: two rapid kicks sometimes emit only one wave. Evaluate cooldown, smoothing, thresholds, onset detection and audio analysis timing limits. Improve detection without retriggering on sustained bass and check the other universes for similar behavior.
-- [ ] **High priority — Pulse attack precision.** The developer observed radial waves without a perceptible bass impact in real music. Investigate detector sensitivity, adaptive thresholds, local minima/maxima, rearming, natural signal fluctuations, temporal resolution, loudness and mastering. No cause has been established. Reduce false impacts while preserving consecutive kicks. Compare Tunnel and Pulse and evaluate shared onset detection only if justified.
+- [ ] **High priority — Tunnel and Pulse attack precision.** Verify missed and false attacks against manually marked kicks. The shared 09B detector reported only 3 attacks at 48 kHz and 5 at 44.1 kHz on the local *Friday* MP3. Timestamps were consistent at 30, 60 and 120 FPS within each sample rate. The detector is unchanged. Keep consecutive kicks distinct and avoid retriggering on sustained bass.
 - [ ] **Medium priority — Pulse immersion.** The approved crystalline composition has considerable negative space. Explore a moderately larger apparent structure, initial framing, particles at multiple depths including subtle foreground particles, longer-range waves with gradual dissipation and restrained procedural atmospheric light. Preserve geometric identity and performance; avoid clutter and excessive bloom.
-- [ ] Review musical synchronization and artistic quality across all five universes with different genres and intensities, sustained bass and consecutive kicks.
+- [ ] Review synchronization and visual fatigue over longer listening sessions across more genres and devices.
 - [ ] Optimize 3D rendering.
 - [ ] Test different audio files and formats.
 - [ ] Test responsive layouts.

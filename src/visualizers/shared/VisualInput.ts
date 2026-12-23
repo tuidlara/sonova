@@ -13,7 +13,8 @@ export type SceneProps = {
 
 // One scratch envelope per scene, never mutate the analyzer's stable view.
 export class VisualInput {
-  private levels = { bass: 0, mid: 0, high: 0, energy: 0 }
+  private readonly levels = { bass: 0, mid: 0, high: 0, energy: 0 }
+  private readonly average = { ...this.levels }
   private last?: VisualSettings
   cameraTime = 0
 
@@ -23,13 +24,25 @@ export class VisualInput {
     return true
   }
 
-  sample(input: AudioLevels, s: VisualSettings): AudioLevels {
+  // Give small changes in a dense mix more contrast. Track the raw band so
+  // preset changes never look like musical accents. Sustained levels settle
+  // back to their original gain, and silence clears the reference.
+  private contrast(band: keyof AudioLevels, level: number, weight: number, amount: number) {
+    const previous = this.average[band]
+    const mean = level === 0 || previous === 0 ? level : previous + (level - previous) * weight
+    this.average[band] = mean
+    const change = level - mean
+    return level * (1 + amount * change / (.1 + Math.abs(change)))
+  }
+
+  sample(input: AudioLevels, s: VisualSettings, dt: number): AudioLevels {
+    const weight = 1 - Math.exp(-3 * dt)
     const gain = s.response / 100
     const v = this.levels
-    v.bass = Math.min(1, input.bass * gain * (s.bass / 100))
-    v.mid = Math.min(1, input.mid * gain * (s.mid / 100))
-    v.high = Math.min(1, input.high * gain * (s.high / 100))
-    v.energy = Math.min(1, input.energy * gain)
+    v.bass = Math.min(1, this.contrast('bass', input.bass, weight, 0.26) * gain * (s.bass / 100))
+    v.mid = Math.min(1, this.contrast('mid', input.mid, weight, 0.22) * gain * (s.mid / 100))
+    v.high = Math.min(1, this.contrast('high', input.high, weight, 0.16) * gain * (s.high / 100))
+    v.energy = Math.min(1, this.contrast('energy', input.energy, weight, 0.17) * gain)
     return v
   }
 

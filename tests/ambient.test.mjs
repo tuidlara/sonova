@@ -136,7 +136,7 @@ test('old brightness-only profiles migrate; named Ambiente presets persist and r
   store.update('Ambiente', { depth: 999, bass: 0, height: -20 })
   assert.equal(store.read('Ambiente').height, 35)
   assert.equal(store.read('Ambiente').depth, 145)
-  assert.equal(new VisualInput().sample(loud, store.read('Ambiente')).bass, 0)
+  assert.equal(new VisualInput().sample(loud, store.read('Ambiente'), 1 / 60).bass, 0)
   assert.equal(store.presets.manage('Ambiente', { type: 'create', name: 'Maré' }), null)
   assert.equal(store.read('Galaxy'), other)
   const next = createSettings(storage)
