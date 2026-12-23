@@ -1,0 +1,130 @@
+.panel-heading { min-width: 0; flex: 1; }
+.panel-title > span, .panel-title > button { flex: none; }
+.preset-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #bbb5d0;
+  font-size: .72rem;
+  margin-top: 1px;
+}
+.preset-status em { white-space: nowrap; flex: none; color: var(--accent); font-style: normal; }
+.preset-status em::before { content: '· '; }
+.preset-status b, .preset-choice b {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-weight: 600;
+}
+.presets { padding-bottom: 12px; }
+.presets:not([open]) { padding-bottom: 0; }
+.presets button { font-size: .78rem; font-weight: 600; }
+.preset-tools, .preset-tools button { display: flex; align-items: center; }
+.preset-tools { justify-content: space-between; margin: -6px 0 5px; }
+.presets strong {
+  display: block;
+  font-weight: 650;
+  color: #b1abc4;
+  font-size: .65rem;
+  letter-spacing: .105em;
+  text-transform: uppercase;
+}
+.preset-tools button {
+  gap: 4px;
+  color: var(--accent);
+  padding: 0 7px;
+  margin-right: -7px;
+  min-height: 33px;
+}
+.official-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 7px;
+}
+.preset-choice {
+  display: flex;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 8px 5px 5px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: #e7e4f1;
+  background: #ffffff04;
+  transition: border-color var(--ease), background var(--ease);
+}
+.preset-choice[aria-pressed=true] { background: #b8a8ff14; border-color: #bdaaffb3; }
+.preset-choice svg { margin-left: auto; color: var(--accent); flex: none; }
+.preset-choice i {
+  width: 32px;
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px #ffffff14;
+  background: radial-gradient(ellipse 105% 38% at 48% 50%, #fff, var(--third) 12%, var(--first) 33%, transparent 61%),
+    conic-gradient(from 35deg, var(--base), var(--second), var(--base), var(--first), var(--base));
+}
+[data-universe=Fluid] .preset-choice i {
+  background: radial-gradient(ellipse 116% 100% at -15% 5%, var(--base) 28%, var(--first) 53%, var(--third) 60%, transparent 68%),
+    linear-gradient(138deg, var(--second) 35%, var(--base) 56%, var(--first) 77%, var(--third));
+}
+[data-universe=Tunnel] .preset-choice i {
+  background: repeating-radial-gradient(circle at 45% 47%, var(--second), var(--base) 3px, var(--third) 5px, var(--first) 6px, var(--base) 8px);
+}
+[data-universe=Pulse] .preset-choice i {
+  background: radial-gradient(circle, white, transparent 18%), repeating-conic-gradient(from 15deg, var(--first), var(--third) 9deg, var(--second) 18deg, var(--base) 40deg, var(--first) 60deg);
+}
+.presets > strong { margin: 15px 0 5px; }
+.custom-preset {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 40px;
+  gap: 4px;
+  margin-top: 6px;
+}
+.manage { color: #bbb6cd; }
+.manage[aria-expanded=true] { color: var(--accent); background: var(--hover); }
+.preset-menu, .preset-form {
+  grid-column: 1 / -1;
+  border-radius: 11px;
+  background: #ffffff09;
+  border: 1px solid var(--line);
+  scroll-margin-block: 8px;
+}
+.preset-menu, .preset-form > div { display: flex; }
+.preset-menu button, .preset-form button { flex: 1; }
+.presets .danger { color: #ffabae; }
+.preset-form { padding: 12px 12px 4px; font-size: var(--small); }
+.preset-tools + .preset-form { margin-bottom: 10px; }
+#settings .preset-form input {
+  display: block;
+  width: 100%;
+  margin: 8px 0 4px;
+  padding: 9px;
+  cursor: text;
+  background: #0c0b14;
+  color: var(--text);
+  border-radius: 7px;
+  border: 1px solid var(--line);
+}
+.preset-form button[type=submit]:not(.danger) { color: var(--accent); }
+.presets p { margin: 0 0 6px; overflow-wrap: anywhere; }
+.presets [role=alert] { font-size: .76rem; color: #ffb7bb; }
+@media (max-width: 365px) {
+  .preset-choice { padding: 4px; gap: 5px; }
+  .preset-choice i { width: 25px; }
+  .presets button { font-size: .72rem; }
+  .preset-status { gap: 3px; font-size: .66rem; }
+}
+@media (pointer: coarse) {
+  .preset-tools button { min-height: 44px; }
+}
+
+@media (max-width: 670px) and (min-height: 491px) {
+  #settings:has(.presets) { max-height: clamp(310px, 43dvh, 420px); }
+  .presets button.preset-choice { gap: 5px; }
+}
+@media (max-width: 365px) {
+  #settings .panel-title { gap: 7px; }
+  .panel-title span { padding-inline: 7px; }
+  .panel-title span svg { display: none; }
+}

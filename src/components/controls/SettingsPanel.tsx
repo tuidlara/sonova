@@ -3,6 +3,7 @@ import { schema, type Control, type Group, type Universe, type Value } from '../
 import type { VisualStore } from '../../settings/store'
 import { Icon, type IconName } from '../ui/Icon'
 import './settings.css'
+import { PresetSection, PresetStatus } from './PresetSection'
 
 export type PanelProps = {
   universe: Universe
@@ -67,6 +68,7 @@ export function SettingsPanel({ universe, settings, showPlayer, onShowPlayerChan
   const controls: [string, Control][] = Object.entries(schema[universe])
   const changed = useSyncExternalStore(settings.subscribe, () => {
     const values: Record<string, Value> = settings.read(universe)
+    if (universe !== 'Ambiente' && settings.presets.selected(universe).kind === 'custom') return true
     return controls.some(([name, control]) => values[name] !== control.initial)
   })
   const automatic = useSyncExternalStore(settings.subscribe, () =>
@@ -80,13 +82,17 @@ export function SettingsPanel({ universe, settings, showPlayer, onShowPlayerChan
         }
       }}>
       <div className="panel-title">
-        <h2>Personalizar</h2>
+        <div className="panel-heading">
+          <h2>Personalizar</h2>
+          {universe !== 'Ambiente' && <PresetStatus settings={settings} universe={universe} />}
+        </div>
         <span><Icon name="orbit" size={15} />{universe}</span>
         <button aria-label="Fechar ajustes" popoverTarget="settings" popoverTargetAction="hide">
           <Icon name="close" size={18} />
         </button>
       </div>
       <div className="panel-body" key={universe}>
+        {universe !== 'Ambiente' && <PresetSection settings={settings} universe={universe} />}
         {sections.map(([group, label, icon]) => {
           const fields = controls.filter(([, c]) => c.group === group)
           if (!fields.length) return null

@@ -83,3 +83,25 @@ export type Settings<U extends Universe> = {
   readonly [K in keyof typeof schema[U]]: typeof schema[U][K] extends { initial: infer V extends Value } ? Widen<V> : never
 }
 export type VisualSettings = Settings<Exclude<Universe, 'Ambiente'>>
+
+export function record(input: unknown): Record<string, unknown> {
+  return input && typeof input === 'object' && !Array.isArray(input) ? input as Record<string, unknown> : {}
+}
+
+export function normalize<U extends Universe>(name: U, raw: unknown): Settings<U> {
+  const values = record(raw)
+  const controls: Record<string, Control> = schema[name]
+  const result: Record<string, Value> = {}
+  for (const [key, control] of Object.entries(controls)) {
+    const value = values[key]
+    result[key] = control.initial
+    if (control.kind === 'range' && typeof value === 'number' && Number.isFinite(value)) {
+      result[key] = Math.max(control.min, Math.min(control.max, Math.round(value)))
+    } else if (control.kind === 'color' && typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)) {
+      result[key] = value.toLowerCase()
+    } else if (control.kind === 'toggle' && typeof value === 'boolean') {
+      result[key] = value
+    }
+  }
+  return Object.freeze(result) as Settings<U>
+}
