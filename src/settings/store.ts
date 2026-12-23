@@ -114,7 +114,7 @@ export function createSettings(storage?: StorageAccess) {
       replace(name, normalize(name, { ...profiles[name], ...patch }))
     },
     reset(name: Universe) {
-      if (name !== 'Ambiente') delete active[name]
+      delete active[name]
       replace(name, normalize(name, null))
     },
     presets: {

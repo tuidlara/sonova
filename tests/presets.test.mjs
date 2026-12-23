@@ -12,9 +12,9 @@ function memory(data = null) {
   }
 }
 
-test('16 immutable designs, exact originals and distinct non-color settings', () => {
+test('20 immutable designs, exact originals and distinct non-color settings', () => {
   const ids = new Set()
-  assert.equal(official.Ambiente, undefined)
+  assert.equal(official.Ambiente.length, 4)
   for (const [universe, designs] of Object.entries(official)) {
     const defaults = normalize(universe, null)
     assert.equal(designs.length, 4)
@@ -32,7 +32,7 @@ test('16 immutable designs, exact originals and distinct non-color settings', ()
       }
     }
   }
-  assert.equal(ids.size, 16)
+  assert.equal(ids.size, 20)
 })
 
 test('each application publishes a single full snapshot without leaking previous settings', () => {
@@ -107,8 +107,9 @@ test('official presets, foreign IDs and unsupported universes cannot be mutated'
   }
   assert.equal(p.apply('Galaxy', custom.id), false)
   assert.equal(p.apply('Galaxy', official.Tunnel[0].id), false)
-  assert.ok(p.manage('Ambiente', { type: 'create', name: 'Teste' }))
+  assert.ok(p.manage('Unknown', { type: 'create', name: 'Teste' }))
   assert.equal(p.apply('Ambiente', custom.id), false)
+  assert.equal(p.apply('Unknown', custom.id), false)
   assert.equal(store.read('Galaxy'), initial)
   assert.equal(p.items()[0], custom)
 })
@@ -152,7 +153,7 @@ test('reject malformed records individually, clamp values and fill missing setti
   const valid = { ...item, snapshot: { speed: -20, core: 999, primary: 'red', junk: 22 } }
   data.presets.items = [
     null, {}, { ...item, version: 99 }, { ...item, id: official.Pulse[2].id },
-    { ...item, kind: 'official' }, { ...item, universe: 'Ambiente' },
+    { ...item, kind: 'official' }, { ...item, universe: 'Unknown' },
     { ...item, name: 'Original' }, { ...item, createdAt: -1 }, { ...item, snapshot: [] },
     valid, { ...item, name: 'Duplicado' },
   ]

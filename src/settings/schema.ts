@@ -1,3 +1,4 @@
+import { ambient } from '../visualizers/ambient/config.ts'
 import { galaxy } from '../visualizers/galaxy/config.ts'
 import { fluid } from '../visualizers/fluid/config.ts'
 import { tunnel } from '../visualizers/tunnel/config.ts'
@@ -37,10 +38,17 @@ const particles = {
   particleLight: range('Brilho das partículas', 'particles', 200),
 }
 
-const g = galaxy.palette, f = fluid.palette, t = tunnel.palette, p = pulse.palette
+const a = ambient.palette, g = galaxy.palette, f = fluid.palette, t = tunnel.palette, p = pulse.palette
 
 export const schema = {
-  Ambiente: { brightness: range('Brilho da cena', 'appearance', 100, 15) },
+  Ambiente: {
+    ...visual(a.violet, a.blue, a.pink, a.background), ...particles,
+    height: range('Altura das ondas', 'specific', 145, 35),
+    ripples: range('Ondulações'),
+    depth: range('Profundidade das camadas', 'specific', 145, 40),
+    shimmer: range('Cintilação'),
+    atmosphere: range('Névoa luminosa'),
+  },
   Galaxy: {
     ...visual(g.inner, g.outer, g.gas, g.background), ...particles,
     rotation: range('Rotação do disco', 'specific', 200),
@@ -82,7 +90,7 @@ type Widen<T> = T extends number ? number : T extends boolean ? boolean : string
 export type Settings<U extends Universe> = {
   readonly [K in keyof typeof schema[U]]: typeof schema[U][K] extends { initial: infer V extends Value } ? Widen<V> : never
 }
-export type VisualSettings = Settings<Exclude<Universe, 'Ambiente'>>
+export type VisualSettings = Settings<Universe>
 
 export function record(input: unknown): Record<string, unknown> {
   return input && typeof input === 'object' && !Array.isArray(input) ? input as Record<string, unknown> : {}

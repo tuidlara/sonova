@@ -8,6 +8,7 @@ import { PresetSection, PresetStatus } from './PresetSection'
 export type PanelProps = {
   universe: Universe
   settings: VisualStore
+  staticOnly: boolean
   showPlayer: boolean
   onShowPlayerChange: (value: boolean) => void
 }
@@ -21,7 +22,7 @@ const sections: [Group, string, IconName][] = [
 ]
 
 const signature = {
-  Ambiente: '', Galaxy: 'Disco e nebulosas', Fluid: 'Superfície',
+  Ambiente: 'Ondas e atmosfera', Galaxy: 'Disco e nebulosas', Fluid: 'Superfície',
   Tunnel: 'Percurso', Pulse: 'Estrutura',
 }
 
@@ -64,15 +65,17 @@ function Field({ name, control, settings, universe, disabled }: Pick<PanelProps,
   )
 }
 
-export function SettingsPanel({ universe, settings, showPlayer, onShowPlayerChange }: PanelProps) {
-  const controls: [string, Control][] = Object.entries(schema[universe])
+export function SettingsPanel({ universe, settings, staticOnly, showPlayer, onShowPlayerChange }: PanelProps) {
+  const controls: [string, Control][] = staticOnly
+    ? [['brightness', schema.Ambiente.brightness]]
+    : Object.entries(schema[universe])
   const changed = useSyncExternalStore(settings.subscribe, () => {
     const values: Record<string, Value> = settings.read(universe)
-    if (universe !== 'Ambiente' && settings.presets.selected(universe).kind === 'custom') return true
+    if (!staticOnly && settings.presets.selected(universe).kind === 'custom') return true
     return controls.some(([name, control]) => values[name] !== control.initial)
   })
   const automatic = useSyncExternalStore(settings.subscribe, () =>
-    universe !== 'Ambiente' && settings.read(universe).autoCamera)
+    settings.read(universe).autoCamera)
   return (
     <section popover="auto" id="settings" aria-label="Ajustes"
       onKeyDown={event => {
@@ -84,7 +87,7 @@ export function SettingsPanel({ universe, settings, showPlayer, onShowPlayerChan
       <div className="panel-title">
         <div className="panel-heading">
           <h2>Personalizar</h2>
-          {universe !== 'Ambiente' && <PresetStatus settings={settings} universe={universe} />}
+          {!staticOnly && <PresetStatus settings={settings} universe={universe} />}
         </div>
         <span><Icon name="orbit" size={15} />{universe}</span>
         <button aria-label="Fechar ajustes" popoverTarget="settings" popoverTargetAction="hide">
@@ -92,7 +95,7 @@ export function SettingsPanel({ universe, settings, showPlayer, onShowPlayerChan
         </button>
       </div>
       <div className="panel-body" key={universe}>
-        {universe !== 'Ambiente' && <PresetSection settings={settings} universe={universe} />}
+        {!staticOnly && <PresetSection settings={settings} universe={universe} />}
         {sections.map(([group, label, icon]) => {
           const fields = controls.filter(([, c]) => c.group === group)
           if (!fields.length) return null
@@ -123,7 +126,7 @@ export function SettingsPanel({ universe, settings, showPlayer, onShowPlayerChan
             onChange={e => onShowPlayerChange(e.target.checked)} />
         </label>
         <button className="restore" disabled={!changed} title={'Restaurar ajustes de ' + universe}
-          onClick={() => settings.reset(universe)}>
+          onClick={() => staticOnly ? settings.update(universe, { brightness: 100 }) : settings.reset(universe)}>
           <Icon name="restore" size={16} />Restaurar padrão
         </button>
       </div>

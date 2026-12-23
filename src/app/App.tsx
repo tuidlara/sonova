@@ -13,7 +13,7 @@ const AudioDebug = import.meta.env.DEV && new URLSearchParams(location.search).h
 
 export function App() {
   const [universe, setUniverse] = useState<Universe>('Ambiente')
-  const [sceneError, setSceneError] = useState(false)
+  const [sceneError, setSceneError] = useState<'visible' | 'dismissed' | null>(null)
   const [settings] = useState(browserSettings)
   useEffect(() => {
     window.addEventListener('pagehide', settings.flush)
@@ -33,16 +33,16 @@ export function App() {
 
   return (
     <>
-      <Header universe={universe} onSelect={value => { setSceneError(false); setUniverse(value) }}
-        settings={settings}
+      <Header universe={universe} onSelect={value => { setSceneError(null); setUniverse(value) }}
+        settings={settings} staticOnly={sceneError !== null}
         showPlayer={showPlayer} onShowPlayerChange={setShowPlayer} />
       <main aria-label={universe}>
-        <Stage universe={universe} settings={settings} readLevels={engine.readLevels}
-          onFailure={() => { setUniverse('Ambiente'); setSceneError(true) }} />
-        {sceneError && (
+        <Stage staticOnly={sceneError !== null} universe={universe} settings={settings} readLevels={engine.readLevels}
+          onFailure={() => { setUniverse('Ambiente'); setSceneError('visible') }} />
+        {sceneError === 'visible' && (
           <div className="notice" role="alert">
-            Não foi possível abrir este universo. Verifique o suporte a WebGL 2.
-            <button onClick={() => setSceneError(false)}>Fechar</button>
+            Exibindo o Ambiente estático. Verifique o suporte a WebGL 2 e selecione o universo para tentar novamente.
+            <button onClick={() => setSceneError('dismissed')}>Fechar</button>
           </div>
         )}
         {dragging && <div className="drop-zone">Solte o áudio aqui</div>}

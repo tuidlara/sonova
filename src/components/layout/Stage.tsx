@@ -5,6 +5,7 @@ import type { VisualStore } from '../../settings/store'
 import artwork from '../../assets/ambient.webp'
 
 const scenes = {
+  Ambiente: lazy(() => import('../../visualizers/ambient/AmbientCanvas')),
   Galaxy: lazy(() => import('../../visualizers/galaxy/GalaxyCanvas')),
   Fluid: lazy(() => import('../../visualizers/fluid/FluidCanvas')),
   Tunnel: lazy(() => import('../../visualizers/tunnel/TunnelCanvas')),
@@ -53,20 +54,21 @@ function SceneLayer({ universe, name, readLevels, settings, onFailure }: Props &
           </SceneBoundary>
         </div>
       )}
-      {active && !ready && <div role="status" className="scene-loading">Carregando {name}</div>}
+      {active && !ready && name !== 'Ambiente' && <div role="status" className="scene-loading">Carregando {name}</div>}
     </>
   )
 }
 
 function Artwork({ settings }: Pick<Props, 'settings'>) {
-  const { brightness } = useSyncExternalStore(settings.subscribe, () => settings.read('Ambiente'))
-  return <img src={artwork} alt="" fetchPriority="high" style={{ opacity: brightness / 100 }} />
+  const brightness = useSyncExternalStore(settings.subscribe, () => settings.read('Ambiente').brightness)
+  return <img src={artwork} alt="" fetchPriority="high" style={{ filter: brightness === 100 ? 'none' : `brightness(${brightness}%)` }} />
 }
 
-export function Stage(props: Props) {
+export function Stage({ staticOnly, ...props }: Props & { staticOnly: boolean }) {
   return (
     <div className="stage">
       <Artwork settings={props.settings} />
+      {!staticOnly && <SceneLayer name="Ambiente" {...props} />}
       <SceneLayer name="Galaxy" {...props} />
       <SceneLayer name="Fluid" {...props} />
       <SceneLayer name="Tunnel" {...props} />

@@ -64,6 +64,11 @@
   background: radial-gradient(ellipse 105% 38% at 48% 50%, #fff, var(--third) 12%, var(--first) 33%, transparent 61%),
     conic-gradient(from 35deg, var(--base), var(--second), var(--base), var(--first), var(--base));
 }
+[data-universe=Ambiente] .preset-choice i {
+  background: radial-gradient(ellipse 66% 48% at 24% 83%, transparent 63%, var(--first) 83%, transparent 100%),
+    radial-gradient(ellipse 66% 55% at 84% 25%, transparent 61%, var(--second) 79%, transparent 97%),
+    radial-gradient(ellipse, var(--third), var(--base) 65%);
+}
 [data-universe=Fluid] .preset-choice i {
   background: radial-gradient(ellipse 116% 100% at -15% 5%, var(--base) 28%, var(--first) 53%, var(--third) 60%, transparent 68%),
     linear-gradient(138deg, var(--second) 35%, var(--base) 56%, var(--first) 77%, var(--third));

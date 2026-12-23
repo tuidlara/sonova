@@ -19,7 +19,8 @@ function memory(data = null) {
 
 test('profiles inherit the approved palettes and expose only applicable controls', () => {
   const store = createSettings()
-  assert.deepEqual(store.read('Ambiente'), { brightness: 100 })
+  assert.equal(store.read('Ambiente').brightness, 100)
+  assert.equal(store.read('Ambiente').density, 100)
   assert.equal(store.read('Fluid').density, undefined)
   assert.equal(store.read('Galaxy').primary, galaxy.palette.inner)
   assert.equal(store.read('Fluid').accent, fluid.palette.pearl)

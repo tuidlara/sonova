@@ -1,6 +1,6 @@
 import { normalize, type Settings, type Universe } from './schema.ts'
 
-export type PresetUniverse = Exclude<Universe, 'Ambiente'>
+export type PresetUniverse = Universe
 
 function collection<U extends PresetUniverse>(universe: U, designs: Record<string, Partial<Settings<U>>>) {
   return Object.freeze(Object.entries({ Original: {}, ...designs }).map(([name, overrides]) =>
@@ -14,6 +14,23 @@ function collection<U extends PresetUniverse>(universe: U, designs: Record<strin
 
 // Each design starts from the approved configuration, never the previous selection.
 export const official = Object.freeze({
+  Ambiente: collection('Ambiente', {
+    Ocean: {
+      primary: '#1251c7', secondary: '#14d8ef', accent: '#32ffcc', background: '#010b18',
+      speed: 82, movement: 120, cameraSpeed: 64, height: 122, depth: 135, ripples: 61,
+      shimmer: 72, atmosphere: 136, density: 82, bloom: 118, response: 94, bass: 118, mid: 84,
+    },
+    Aurora: {
+      primary: '#16ec92', secondary: '#964bff', accent: '#458dff', background: '#040919',
+      speed: 123, movement: 135, cameraSpeed: 122, height: 109, ripples: 153, depth: 78,
+      atmosphere: 149, shimmer: 152, density: 68, bloom: 129, response: 108, mid: 130, high: 120,
+    },
+    Dusk: {
+      primary: '#ff9c42', secondary: '#7036cb', accent: '#ff5364', background: '#12061c',
+      speed: 45, movement: 57, cameraSpeed: 42, height: 73, depth: 115, ripples: 48,
+      atmosphere: 80, shimmer: 53, density: 90, bloom: 86, response: 63, high: 76, bass: 86,
+    },
+  }),
   Galaxy: collection('Galaxy', {
     Emerald: {
       primary: '#14dc93', secondary: '#128fa9', accent: '#bafa58', background: '#020e12',

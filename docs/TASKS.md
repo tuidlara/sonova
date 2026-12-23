@@ -2,7 +2,7 @@
 
 ## Project Status
 
-Current phase: Phase 6 — Interactions & Customization (complete)
+Current phase: Phase 7 — Polish & Optimization (in progress)
 
 Overall status: In progress
 
@@ -130,16 +130,27 @@ Users can customize the experience and switch between universes smoothly.
 
 ## Phase 7 — Polish & Optimization
 
-Status: Not started
+Status: In progress
+
+### Ambiente — Completed
+
+- [x] Replace the static scene with procedural 3D particle waves, violet, pink and blue gradients, depth, atmospheric light and idle motion.
+- [x] Map real bass, mid, high and energy levels to the waves with independent envelopes and delayed bass propagation.
+- [x] Integrate limited orbit, drag, pinch and wheel controls, reduced motion and adaptive particle and pixel budgets.
+- [x] Add live customization, custom presets and Original, Ocean, Aurora and Dusk, bringing the total to 20 official presets across five experiences.
+- [x] Retain the original artwork for loading and graphics failures without mounting a fallback WebGL renderer.
+- [x] Test procedural generation, audio response, camera interaction, legacy brightness settings and preset persistence.
+
+### Remaining polish
 
 - [ ] Refine interface spacing and typography.
-- [ ] Improve transitions and micro-interactions.
-- [ ] Prevent Ambiente from briefly appearing while another universe loads during a switch.
+- [ ] Improve interface micro-interactions.
+- [ ] Refine transitions between universes: prevent flashes, abrupt visual changes and brief appearances of the Ambiente artwork during loading.
 - [ ] Investigate jagged edges in Fluid reflections.
-- [ ] Replace the static Ambiente artwork with an animated, music-reactive procedural experience. Preserve the purple and blue particle waves, add ambient movement and depth, and integrate customization controls and presets.
 - [ ] Investigate consecutive bass impacts in Tunnel: two rapid kicks sometimes emit only one wave. Evaluate cooldown, smoothing, thresholds, onset detection and audio analysis timing limits. Improve detection without retriggering on sustained bass and check the other universes for similar behavior.
 - [ ] **High priority — Pulse attack precision.** The developer observed radial waves without a perceptible bass impact in real music. Investigate detector sensitivity, adaptive thresholds, local minima/maxima, rearming, natural signal fluctuations, temporal resolution, loudness and mastering. No cause has been established. Reduce false impacts while preserving consecutive kicks. Compare Tunnel and Pulse and evaluate shared onset detection only if justified.
 - [ ] **Medium priority — Pulse immersion.** The approved crystalline composition has considerable negative space. Explore a moderately larger apparent structure, initial framing, particles at multiple depths including subtle foreground particles, longer-range waves with gradual dissipation and restrained procedural atmospheric light. Preserve geometric identity and performance; avoid clutter and excessive bloom.
+- [ ] Review musical synchronization and artistic quality across all five universes with different genres and intensities, sustained bass and consecutive kicks.
 - [ ] Optimize 3D rendering.
 - [ ] Test different audio files and formats.
 - [ ] Test responsive layouts.
@@ -150,6 +161,17 @@ Status: Not started
 
 **Completion criteria:**
 SONOVA feels like a complete, polished and reliable product.
+
+## Internationalization — High priority, mandatory before public release
+
+Status: Not started. Schedule after visual and musical refinement, before public release.
+
+- [ ] Default to English regardless of browser language; offer Brazilian Portuguese and Spanish.
+- [ ] Provide a discreet, accessible language selector and persist the preference in localStorage.
+- [ ] Centralize translations in an extensible catalog instead of scattering UI strings throughout the code.
+- [ ] Translate the entire interface, customization controls, error messages, tooltips, accessibility text and preset management flows. Use locale-appropriate value formatting where needed.
+- [ ] Preserve artistic universe and official preset names in English; never translate user-defined preset names.
+- [ ] Prepare the README and public documentation in English for launch.
 
 ## Phase 8 — Documentation & Release
 
@@ -180,4 +202,4 @@ The project is publicly accessible, documented and ready for portfolio presentat
 
 ## Current Milestone
 
-All four primary universes support live customization and local presets. Next: visual and musical refinement in Phase 7.
+Five audiovisual experiences and 20 official presets are available. Continue visual and musical polish before internationalization and release.
