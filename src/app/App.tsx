@@ -33,12 +33,18 @@ export function App() {
 
   return (
     <>
-      <Header universe={universe} onSelect={value => { setSceneError(null); setUniverse(value) }}
+      <Header universe={universe} onSelect={value => {
+        // A switch between impact scenes hands off any unread events. The
+        // continuous scenes never consume them, so don't replay their history.
+        if (universe !== 'Pulse' && universe !== 'Tunnel') engine.discardImpacts()
+        setSceneError(null)
+        setUniverse(value)
+      }}
         settings={settings} staticOnly={sceneError !== null}
         showPlayer={showPlayer} onShowPlayerChange={setShowPlayer} />
       <main aria-label={universe}>
         <Stage staticOnly={sceneError !== null} universe={universe} settings={settings} readLevels={engine.readLevels}
-          onFailure={() => { setUniverse('Ambiente'); setSceneError('visible') }} />
+          takeImpact={engine.takeImpact} onFailure={() => { setUniverse('Ambiente'); setSceneError('visible') }} />
         {sceneError === 'visible' && (
           <div className="notice" role="alert">
             Exibindo o Ambiente estático. Verifique o suporte a WebGL 2 e selecione o universo para tentar novamente.

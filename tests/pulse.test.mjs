@@ -3,53 +3,36 @@ import assert from 'node:assert/strict'
 import { PerspectiveCamera } from 'three'
 import { PulseCamera } from '../src/visualizers/pulse/camera.ts'
 import { pulse } from '../src/visualizers/pulse/config.ts'
+import { VisualInput } from '../src/visualizers/shared/VisualInput.ts'
+import { normalize } from '../src/settings/schema.ts'
 import { PulseMotion } from '../src/visualizers/pulse/motion.ts'
 
 const silence = { bass: 0, mid: 0, high: 0, energy: 0 }
 const low = bass => ({ ...silence, bass, energy: bass })
 
-function countAttacks(samples, fps) {
-  const m = new PulseMotion()
-  let count = 0
-  for (const bass of samples) {
-    m.update(low(bass), 1 / fps)
-    for (let i = 0; i < m.waves.length; i += 2) {
-      if (m.waves[i] === 0 && m.waves[i + 1] > 0) count++
-    }
-  }
-  return count
-}
-
-test('two close attacks survive a shallow valley above the initial threshold', () => {
+test('level changes alone cannot launch waves even above the old thresholds', () => {
   for (const fps of [30, 60, 120]) {
-    const samples = Array.from({ length: fps / 2 }, (_, i) => {
-      const ms = i * 1000 / fps
-      if (ms < 50) return ms * .012
-      if (ms < 135) return .6 - (ms - 50) * .002
-      return Math.min(.55, .43 + (ms - 135) * .003)
-    })
-    assert.equal(countAttacks(samples, fps), 2)
+    const m = new PulseMotion()
+    for (const bass of [0, .4, .5, .42, .55, .55, .55, .55, 1, .2, .8]) {
+      m.update(low(bass), 1 / fps)
+      assert.ok(m.waves.every((v, i) => i % 2 === 0 || v === 0))
+    }
+    assert.ok(m.bass > 0)
+    assert.equal(m.impact, 0)
   }
-})
-
-test('a sustained note with ripple emits once; noise and slow ramps do not trigger', () => {
-  assert.equal(countAttacks(Array.from({ length: 300 }, (_, i) => .62 + .018 * Math.sin(i)), 60), 1)
-  assert.equal(countAttacks([0, .08, .03, .1, 0], 60), 0)
-  assert.equal(countAttacks(Array.from({ length: 300 }, (_, i) => i / 300), 60), 0)
-})
-
-test('a short rebound within the guard interval does not become a delayed hit', () => {
-  assert.equal(countAttacks([.4, .5, .42, .55, .55, .55, .55, .55, .55], 60), 1)
 })
 
 test('overlapping waves advance independently and fade on pause; resume can attack again', () => {
   const m = new PulseMotion()
   const waves = m.waves
+  m.strike(.45, 0)
   for (const bass of [.2, .48, .51, .46, .42, .38, .41, .5]) m.update(low(bass), 1 / 60)
+  m.strike(.7, .01)
   assert.ok(waves[0] > waves[2] && waves[1] > 0 && waves[3] > 0)
   for (let i = 0; i < 24; i++) m.update(silence, 1 / 60)
   assert.ok(waves[1] < .005 && waves[3] < .005 && m.impact < .015)
   m.update(low(.3), 1 / 60)
+  m.strike(.35, 0)
   assert.ok(waves[5] > 0)
   for (let i = 0; i < 90; i++) m.update(silence, 1 / 60)
   assert.equal(waves, m.waves)
@@ -72,6 +55,11 @@ test('reduced motion attenuates movement, impact and wave strength', () => {
   const a = new PulseMotion(), b = new PulseMotion()
   a.update(low(.8), 1 / 60)
   b.update(low(.8), 1 / 60, true)
+  const input = new VisualInput()
+  for (const m of [a, b]) {
+    const hits = [{ strength: .8, age: .01 }]
+    input.deliver(() => hits.pop(), m, normalize('Pulse', {}), m === b)
+  }
   assert.ok(b.time > 0 && b.time < a.time * .2)
   assert.ok(b.waves[1] < a.waves[1] * .35 && b.impact < a.impact * .35)
 })

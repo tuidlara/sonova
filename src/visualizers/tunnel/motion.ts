@@ -15,13 +15,17 @@ export class TunnelMotion {
   mid = 0
   high = 0
   energy = 0
-  private baseline = 0
   private boost = 0
-  private cooldown = 0
-  private armed = true
   private cursor = 0
-  // Four independent incoming fronts, each packed as (depth, amplitude).
-  readonly fronts = new Float32Array(8)
+  // Packed (depth, amplitude). Leave room for fast rolls in flight.
+  readonly fronts = new Float32Array(tunnel.fronts * 2)
+
+  strike(strength: number, age: number) {
+    this.boost = Math.max(this.boost, strength * Math.exp(-age * 4))
+    this.fronts[this.cursor] = 21 - age * (19 + this.speed)
+    this.fronts[this.cursor + 1] = strength
+    this.cursor = (this.cursor + 2) % this.fronts.length
+  }
 
   update(levels: AudioLevels, dt: number, reduced = false, animationSpeed = 1) {
     const s = tunnel.sensitivity
@@ -31,22 +35,7 @@ export class TunnelMotion {
     this.high = damp(this.high, response(levels.high, s.high), 19, dt)
     this.energy = damp(this.energy, response(levels.energy, s.energy), 4.5, dt)
 
-    const rise = low - this.baseline
-    this.baseline = damp(this.baseline, low, 5, dt)
-    this.cooldown = Math.max(0, this.cooldown - dt)
     this.boost = damp(this.boost, 0, 4, dt)
-    // A long, loud note can outlast the cooldown. Wait for its onset to
-    // settle before accepting another, rather than issuing a second pulse.
-    if (rise < 0.05) this.armed = true
-    if (this.armed && rise > 0.13 && low > 0.2 && !this.cooldown) {
-      this.armed = false
-      this.boost = Math.min(1, rise * 2.4)
-      this.fronts[this.cursor] = 21
-      this.fronts[this.cursor + 1] = this.boost * (reduced ? 0.18 : 1)
-      this.cursor = (this.cursor + 2) % this.fronts.length
-      this.cooldown = 0.32
-    }
-
     const pace = animationSpeed * (reduced ? 0.16 : 1)
     const target = tunnel.speed * pace * (1 + this.energy * 2.1 + this.boost * 1.4)
     this.speed = damp(this.speed, target, 4, dt)

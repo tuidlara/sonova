@@ -122,7 +122,7 @@ vec3 path(float u, float id, out vec3 light, out float width) {
     float angle = tau*u;
     float age = wave.x;
     float radius = .48+age*6.6;
-    float amp = uStyle.z*wave.y*smoothstep(0.,.10,age)*(1.-smoothstep(.42,1.,age));
+    float amp = uStyle.z*wave.y*smoothstep(0.,.06,age+.012)*(1.-smoothstep(.42,1.,age));
     light = mix(uCoral,uPink,age)*amp*(1.9-abs(band));
     width = 1.8+age*2.;
     return radius*(radial(angle)+vec3(0.,.26*band+.085*sin(angle*6.+age*4.),0.));

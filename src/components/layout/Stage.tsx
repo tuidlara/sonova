@@ -1,4 +1,5 @@
 import { Component, lazy, Suspense, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
+import type { TakeImpact } from '../../audio/BassOnsets'
 import type { AudioLevels } from '../../audio/audioTypes'
 import type { Universe } from '../../settings/schema'
 import type { VisualStore } from '../../settings/store'
@@ -16,6 +17,7 @@ type Props = {
   universe: Universe
   settings: VisualStore
   readLevels: () => AudioLevels
+  takeImpact: TakeImpact
   onFailure: () => void
 }
 
@@ -26,7 +28,9 @@ class SceneBoundary extends Component<{ children: ReactNode; onFailure: () => vo
   render() { return this.state.failed ? null : this.props.children }
 }
 
-function SceneLayer({ universe, name, readLevels, settings, onFailure }: Props & { name: keyof typeof scenes }) {
+const noImpact = () => undefined
+
+function SceneLayer({ universe, name, readLevels, takeImpact, settings, onFailure }: Props & { name: keyof typeof scenes }) {
   const Scene = scenes[name]
   const active = universe === name
   const [ready, setReady] = useState(false)
@@ -49,7 +53,8 @@ function SceneLayer({ universe, name, readLevels, settings, onFailure }: Props &
         <div aria-hidden="true" className={visible ? 'scene is-visible' : 'scene'}>
           <SceneBoundary onFailure={fail}>
             <Suspense fallback={null}>
-              <Scene settings={settings} readLevels={readLevels} onReady={() => setReady(true)} onFailure={fail} />
+              <Scene settings={settings} readLevels={readLevels} takeImpact={active ? takeImpact : noImpact}
+                onReady={() => setReady(true)} onFailure={fail} />
             </Suspense>
           </SceneBoundary>
         </div>

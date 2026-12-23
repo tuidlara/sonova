@@ -91,7 +91,8 @@ export default function Galaxy({ settings, readLevels, onReady }: Props) {
     const { motion } = g
     if (input.changed(s)) applySettings(g, s)
     const previous = motion.time
-    motion.update(input.sample(readLevels(), s), dt, reduced, s.speed / 100, s.rotation / 100)
+    const levels = readLevels()
+    motion.update(input.sample(levels, s), dt, reduced, s.speed / 100, s.rotation / 100, levels.bass)
     const phase = input.advanceCamera((motion.time - previous) / (s.speed / 100), s)
     g.orbit.update(camera, size.width / size.height, phase, dt, reduced || !s.autoCamera, s.cameraSpeed / 100)
 

@@ -9,6 +9,7 @@ export const tunnel = {
   curvature: 1,
   twist: 1,
   bloom: 0.35,
+  fronts: 12,
   geometry: { sides: 192, steps: 288, arches: 16, particles: 3800 },
   camera: { fov: 76, limit: 0.18, drag: 0.62, minZoom: 0.84, maxZoom: 1.17, damping: 5 },
   quality: { maxDpr: 1.5, pixelBudget: 2000000, lowFps: 42, highFps: 57, minimum: 0.48, windowSeconds: 2.5 },

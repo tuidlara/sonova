@@ -53,7 +53,7 @@ function applySettings({ uniforms, finish }: ReturnType<typeof prepare>, s: Sett
   uniforms.uExtras.value.setX(s.particleLight / 100)
 }
 
-function Tunnel({ settings, readLevels, onReady }: Props) {
+function Tunnel({ settings, readLevels, takeImpact, onReady }: Props) {
   const gl = useThree(state => state.gl)
   const state = useMemo(() => prepare(gl), [gl])
   const ready = useRef(false)
@@ -76,6 +76,7 @@ function Tunnel({ settings, readLevels, onReady }: Props) {
     if (input.changed(s)) applySettings(state, s)
     const previous = motion.travel
     motion.update(input.sample(readLevels(), s), dt, reduced, s.speed / 100)
+    input.deliver(takeImpact, motion, s, reduced)
     const distance = motion.travel - previous
     const phase = input.advanceCamera(distance < 0 ? distance + period : distance, s)
     if (camera instanceof PerspectiveCamera) state.camera.update(camera, phase, dt, reduced, s.autoCamera)

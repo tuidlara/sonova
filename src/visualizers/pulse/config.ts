@@ -5,11 +5,10 @@ export const pulse = {
   },
   intensity: 1,
   sensitivity: { bass: 2, mid: 2.5, high: 4, energy: 1.9 },
-  attack: { floor: 0.12, rise: 0.028, drop: 0.025, interval: 0.085 },
   speed: 1,
   // Each inner crown uses half the sectors of the outer one (even counts).
   geometry: { sectors: 12, threads: 9, particles: 5200 },
-  waves: { count: 8, strength: 1, duration: 0.68 },
+  waves: { count: 10, strength: 1, duration: 0.68 },
   bloom: 0.53,
   camera: {
     fov: 40, distance: 11.35, minZoom: 0.58, maxZoom: 1.45,

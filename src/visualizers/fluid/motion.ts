@@ -13,13 +13,14 @@ export class FluidMotion {
   high = 0
   energy = 0
   time = 0
+  private source = 0
   private baseline = 0
   private elapsed = 0
   // A short delay line: each successive strip of liquid feels the same
   // pressure change a little later, including irregular and overlapping hits.
   readonly pressure = new Float32Array(32)
 
-  update(input: AudioLevels, dt: number, reduced = false, animationSpeed = 1) {
+  update(input: AudioLevels, dt: number, reduced = false, animationSpeed = 1, rawBass = input.bass) {
     const s = fluid.sensitivity
     this.bass = damp(this.bass, response(input.bass, s.bass), 17, dt)
     this.mid = damp(this.mid, response(input.mid, s.mid), 6, dt)
@@ -27,12 +28,15 @@ export class FluidMotion {
     this.energy = damp(this.energy, response(input.energy, s.energy), 5, dt)
     this.time += dt * animationSpeed * fluid.speed * (1 + 2.4 * this.energy) * (reduced ? 0.18 : 1)
 
-    this.baseline = damp(this.baseline, this.bass, 3, dt)
+    // Keep the pressure history independent of changes to the visual gain.
+    this.source = damp(this.source, response(rawBass, s.bass), 17, dt)
+    this.baseline = damp(this.baseline, this.source, 3, dt)
     this.elapsed += dt
     while (this.elapsed >= 1 / 30) {
       this.elapsed -= 1 / 30
       this.pressure.copyWithin(1, 0)
-      this.pressure[0] = (reduced ? 0.25 : 1) * Math.max(0, this.bass - this.baseline - 0.035)
+      const amount = Math.max(0, this.source - this.baseline - 0.035)
+      this.pressure[0] = (reduced ? 0.25 : 1) * amount * this.bass / Math.max(this.source, .035)
     }
   }
 

@@ -1,3 +1,4 @@
+import { BassOnsets } from './BassOnsets.ts'
 import { AudioAnalyzer } from './AudioAnalyzer.ts'
 import type { AudioLevels, PlayerState } from './audioTypes.ts'
 
@@ -11,11 +12,16 @@ function createGraph(media: HTMLAudioElement) {
     const fft = context.createAnalyser()
     fft.fftSize = 4096
     fft.smoothingTimeConstant = 0 // Time-based attack/release is applied after band aggregation.
+    // Long enough to recover intervening PCM at low frame rates. No
+    // second FFT is requested: this node only provides a time-domain ring.
+    const history = context.createAnalyser()
+    history.fftSize = Math.min(32768, 2 ** Math.ceil(Math.log2(context.sampleRate * .16)))
     const gain = context.createGain()
     const source = context.createMediaElementSource(media)
-    source.connect(fft).connect(gain).connect(context.destination)
+    source.connect(fft).connect(history).connect(gain).connect(context.destination)
     return {
-      context, source, fft, gain,
+      context, source, fft, gain, history,
+      pcmTime: 0, pcm: new Float32Array(history.fftSize), onsets: new BassOnsets(context.sampleRate),
       spectrum: new Float32Array(fft.frequencyBinCount),
       analyzer: new AudioAnalyzer(context.sampleRate, fft.fftSize),
     }
@@ -50,9 +56,32 @@ export class AudioEngine {
   // Pass just this function to consumers (e.g. useFrame), not the playback controls.
   readLevels = (): AudioLevels => this.graph?.analyzer.levels ?? silence
 
+  takeImpact = () => {
+    const graph = this.graph
+    if (!graph || this.state.status !== 'playing' || this.media?.seeking) return
+    // R3F may run before the engine's animation callback. Catch up now,
+    // rather than delaying the wave by another (possibly slow) frame.
+    this.sampleImpacts(graph)
+    return graph.onsets.take(graph.pcmTime)
+  }
+
+  discardImpacts() {
+    const graph = this.graph
+    graph?.onsets.discard(graph.context.currentTime)
+  }
+
+  private sampleImpacts(graph: ReturnType<typeof createGraph>) {
+    const time = graph.context.currentTime
+    if (time === graph.pcmTime) return
+    graph.history.getFloatTimeDomainData(graph.pcm)
+    graph.onsets.update(graph.pcm, time)
+    graph.pcmTime = time
+  }
+
   private sample = (now: number) => {
     const graph = this.graph
     if (!graph || this.state.status !== 'playing') return
+    if (!this.media?.seeking) this.sampleImpacts(graph)
     graph.fft.getFloatFrequencyData(graph.spectrum)
     graph.analyzer.update(graph.spectrum, Math.max(0, now - this.lastUpdate) / 1000)
     this.lastUpdate = now
@@ -61,7 +90,15 @@ export class AudioEngine {
 
   private stopAnalysis() {
     cancelAnimationFrame(this.frame)
-    this.graph?.analyzer.reset()
+    this.resetAnalysis()
+  }
+
+  private resetAnalysis(warm = true) {
+    const graph = this.graph
+    if (!graph) return
+    graph.analyzer.reset()
+    graph.pcmTime = graph.context.currentTime
+    graph.onsets.reset(graph.pcmTime, warm)
   }
 
   private createMedia() {
@@ -85,11 +122,13 @@ export class AudioEngine {
     }
     media.onplaying = () => {
       if (media.paused || !this.url) return
+      this.resetAnalysis(media.currentTime > .05)
       this.publish({ status: 'playing' })
       cancelAnimationFrame(this.frame)
       this.lastUpdate = performance.now()
       this.frame = requestAnimationFrame(this.sample)
     }
+    media.onseeked = () => this.resetAnalysis()
     media.onwaiting = () => {
       if (!media.paused) {
         this.stopAnalysis()
@@ -172,7 +211,7 @@ export class AudioEngine {
     if (!this.media || !this.state.duration || !Number.isFinite(seconds)) return
     const time = Math.max(0, Math.min(seconds, this.state.duration))
     this.media.currentTime = time
-    this.graph?.analyzer.reset()
+    this.resetAnalysis()
     this.publish({ time, status: this.state.status === 'ended' ? 'paused' : this.state.status })
   }
 
@@ -217,13 +256,14 @@ export class AudioEngine {
       context.onstatechange = null
       source.disconnect()
       fft.disconnect()
+      this.graph.history.disconnect()
       gain.disconnect()
       void context.close()
       this.graph = undefined
     }
     if (this.media) {
       this.media.onloadedmetadata = this.media.ondurationchange = this.media.ontimeupdate = null
-      this.media.onplaying = this.media.onwaiting = this.media.onpause = null
+      this.media.onplaying = this.media.onseeked = this.media.onwaiting = this.media.onpause = null
       this.media.onended = this.media.onerror = null
     }
     this.media = undefined

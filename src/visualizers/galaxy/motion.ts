@@ -22,7 +22,7 @@ export class GalaxyMotion {
   private baseline = 0
   private armed = true
 
-  update(input: AudioLevels, dt: number, reduced = false, animationSpeed = 1, rotationSpeed = 1) {
+  update(input: AudioLevels, dt: number, reduced = false, animationSpeed = 1, rotationSpeed = 1, rawBass = input.bass) {
     const { sensitivity, waveThreshold, waveInterval, waveSpeed } = galaxy.audio
     const low = response(input.bass, sensitivity.bass)
     this.bass = damp(this.bass, low, 24, dt)
@@ -34,15 +34,17 @@ export class GalaxyMotion {
     this.rotation += dt * speed * rotationSpeed * (0.032 + this.energy * 0.065 + this.mid * 0.04)
 
     // A sustained note expands the core, but only a new onset launches a wave.
-    const rise = low - this.baseline
-    this.baseline = damp(this.baseline, low, 4, dt)
+    // The user's gain can change the size of the wave, never its onset.
+    const source = response(rawBass, sensitivity.bass)
+    const rise = source - this.baseline
+    this.baseline = damp(this.baseline, source, 4, dt)
     this.cooldown -= dt
     for (let i = 0; i < this.waves.length; i += 2) {
       this.waves[i] = Math.min(12, this.waves[i]! + dt * waveSpeed)
       this.waves[i + 1] = damp(this.waves[i + 1]!, 0, input.energy === 0 ? 9 : 1.35, dt)
     }
     if (rise < waveThreshold * 0.38) this.armed = true
-    if (this.armed && this.cooldown <= 0 && rise > waveThreshold && low > 0.22) {
+    if (this.armed && this.cooldown <= 0 && rise > waveThreshold && source > 0.22) {
       this.waves[this.cursor] = 0
       this.waves[this.cursor + 1] = low * (reduced ? 0.25 : 1)
       this.cursor = (this.cursor + 2) % this.waves.length

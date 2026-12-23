@@ -1,4 +1,5 @@
 import type { Color, Vector2 } from 'three'
+import type { TakeImpact } from '../../audio/BassOnsets.ts'
 import type { AudioLevels } from '../../audio/audioTypes.ts'
 import type { VisualSettings } from '../../settings/schema.ts'
 import type { VisualStore } from '../../settings/store.ts'
@@ -6,6 +7,7 @@ import type { VisualStore } from '../../settings/store.ts'
 export type SceneProps = {
   settings: VisualStore
   readLevels: () => AudioLevels
+  takeImpact: TakeImpact
   onReady: () => void
 }
 
@@ -29,6 +31,16 @@ export class VisualInput {
     v.high = Math.min(1, input.high * gain * (s.high / 100))
     v.energy = Math.min(1, input.energy * gain)
     return v
+  }
+
+  // Gain shapes only the representation of a detected attack. Always drain
+  // the queue, including when sensitivity is zero, so edits cannot replay it.
+  deliver(take: TakeImpact, target: { strike: (strength: number, age: number) => void },
+    s: VisualSettings, reduced: boolean) {
+    const gain = s.response * s.bass / 10000
+    for (let hit = take(); hit; hit = take()) {
+      if (gain > 0) target.strike(Math.min(1, hit.strength * gain) * (reduced ? .18 : 1), hit.age)
+    }
   }
 
   // Integrate increments, not elapsed time times a changing multiplier.

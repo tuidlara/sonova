@@ -30,6 +30,7 @@ test('silent travel wraps without losing distance or emitting pressure over six 
 
 test('one sustained bass attack launches one front that approaches and passes the eye', () => {
   const m = new TunnelMotion()
+  m.strike(1, 0)
   m.update(loud, 1 / 60)
   const start = m.fronts[0]
   assert.ok(start > 19 && m.fronts[1] > 0)
@@ -42,6 +43,7 @@ test('one sustained bass attack launches one front that approaches and passes th
   assert.ok(m.bass > 0.8)
   for (let i = 0; i < 120; i++) m.update(silence, 1 / 60)
   assert.ok(Math.abs(m.speed - tunnel.speed) < 0.02)
+  m.strike(1, 0)
   m.update(loud, 1 / 60)
   assert.ok(m.fronts[3] > 0)
   for (let i = 0; i < 30; i++) m.update(silence, 1 / 60)
@@ -65,6 +67,8 @@ test('envelopes remain independent, bounded and frame rate independent', () => {
 
 test('reduced motion attenuates speed and impacts, without stopping travel', () => {
   const normal = new TunnelMotion(), reduced = new TunnelMotion()
+  normal.strike(1, 0)
+  reduced.strike(.18, 0)
   for (let i = 0; i < 30; i++) {
     normal.update(loud, 1 / 60)
     reduced.update(loud, 1 / 60, true)

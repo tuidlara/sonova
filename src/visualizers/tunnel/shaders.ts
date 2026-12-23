@@ -17,7 +17,7 @@ uniform vec3 uBlue, uViolet, uPink, uAmber, uIce;
 
 const path = common + /* glsl */ `
 uniform vec2 uShape;
-uniform vec2 uFronts[4];
+uniform vec2 uFronts[${tunnel.fronts}];
 
 vec2 track(float s) {
   return vec2(1.68*sin(4.*s) + 0.53*sin(7.*s + 0.8),
@@ -28,9 +28,10 @@ vec2 center(float s) {
 }
 float pressure(float d) {
   float power = 0.;
-  for (int i = 0; i < 4; ++i) {
-    float x = (d-uFronts[i].x)/(0.85 + 0.055*max(d,0.));
-    power += uFronts[i].y*exp(-x*x)*smoothstep(0.,3.,21.-uFronts[i].x);
+  for (int i = 0; i < ${tunnel.fronts}; ++i) {
+    if (uFronts[i].y <= 0.) continue;
+    float x = (d-uFronts[i].x)/(0.67 + 0.026*max(d,0.));
+    power = max(power,uFronts[i].y*exp(-x*x)*smoothstep(0.,1.,21.25-uFronts[i].x));
   }
   return min(power,1.)*uStyle.y;
 }

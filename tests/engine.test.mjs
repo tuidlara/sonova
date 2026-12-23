@@ -27,10 +27,15 @@ function setup(t) {
     frequencyBinCount: 2048,
     getFloatFrequencyData(data) { data.fill(-Infinity) },
   }
+  const history = {
+    ...node,
+    getFloatTimeDomainData: t.mock.fn(data => data.fill(0)),
+  }
+  let analyzers = 0
   const context = {
     sampleRate: 48000,
     currentTime: 0,
-    createAnalyser: () => node,
+    createAnalyser: () => analyzers++ ? history : node,
     createGain: () => node,
     createMediaElementSource: t.mock.fn(() => node),
     resume: t.mock.fn(),
@@ -57,7 +62,7 @@ function setup(t) {
     engine.load(new File(['audio'], name, { type: 'audio/wav' }))
     media.onloadedmetadata()
   }
-  return { engine, media, context, node, frames, load }
+  return { engine, media, context, node, history, frames, load }
 }
 
 test('starts only on play, reuses a single graph and revokes replaced URLs', async t => {
@@ -84,12 +89,12 @@ test('starts only on play, reuses a single graph and revokes replaced URLs', asy
   assert.equal(engine.getSnapshot().status, 'ready')
   await engine.play()
   assert.equal(context.createMediaElementSource.mock.callCount(), 1)
-  assert.equal(node.connect.mock.callCount(), 3)
+  assert.equal(node.connect.mock.callCount(), 4)
   const second = media.src
   engine.dispose()
   assert.equal(resolveObjectURL(second), undefined)
   assert.equal(context.close.mock.callCount(), 1)
-  assert.equal(node.disconnect.mock.callCount(), 3)
+  assert.equal(node.disconnect.mock.callCount(), 4)
   assert.equal(frames.size, 0)
 })
 
@@ -142,4 +147,64 @@ test('ignores stale play failures, but reports a current rejection and permits r
   assert.equal(engine.getSnapshot().error, null)
   assert.equal(engine.getSnapshot().status, 'playing')
   engine.dispose()
+})
+
+test('impacts are clocked before gain, sampled once and cleared by playback discontinuities', async t => {
+  const { engine, media, context, history, frames, load } = setup(t)
+  load('first.wav')
+  await engine.play()
+  engine.setVolume(.18)
+  engine.toggleMute()
+  assert.equal(history.fftSize, 8192)
+  history.getFloatTimeDomainData.mock.mockImplementation(data => {
+    data.fill(0)
+    for (let i = 0; i < 2400; i++) {
+      const time = i / 48000
+      data[data.length - 2400 + i] = Math.exp(-24 * time) *
+        Math.sin(2 * Math.PI * (48 * time + 2.4 * (1 - Math.exp(-53 * time))))
+    }
+  })
+  const frame = () => {
+    const [id, callback] = frames.entries().next().value
+    frames.delete(id)
+    callback(globalThis.performance.now() + context.currentTime * 1000)
+  }
+  context.currentTime = .12
+  // A visual frame can precede the normal analyzer callback.
+  assert.ok(engine.takeImpact().strength > 0)
+  frame()
+  assert.equal(engine.takeImpact(), undefined)
+  assert.equal(history.getFloatTimeDomainData.mock.callCount(), 1)
+  assert.equal(engine.getSnapshot().muted, true)
+  context.currentTime += .12
+  frame()
+  engine.seek(5)
+  assert.equal(engine.takeImpact(), undefined)
+  media.seeking = true
+  context.currentTime += .12
+  frame()
+  assert.equal(engine.takeImpact(), undefined)
+  media.seeking = false
+  media.onseeked()
+  context.currentTime += .12
+  frame()
+  engine.pause()
+  assert.equal(engine.takeImpact(), undefined)
+  await engine.play()
+  assert.equal(engine.takeImpact(), undefined)
+  context.currentTime += .12
+  assert.ok(engine.takeImpact())
+  context.currentTime += .12
+  frame()
+  load('second.wav')
+  assert.equal(engine.takeImpact(), undefined)
+  await engine.play()
+  assert.equal(engine.takeImpact(), undefined)
+  context.currentTime += .12
+  frame()
+  engine.discardImpacts()
+  assert.equal(engine.takeImpact(), undefined)
+  engine.dispose()
+  assert.equal(engine.takeImpact(), undefined)
+  assert.equal(media.onseeked, null)
 })
