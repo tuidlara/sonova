@@ -78,6 +78,39 @@ test('adaptive rendering respects pixel budget, lower bound and recovery', () =>
   assert.equal(budget.scale, 1)
 })
 
+test('Galaxy crosses the disk smoothly and stays clear of both poles during automatic orbit', () => {
+  for (const aspect of [1.8, .45]) {
+    const camera = new PerspectiveCamera()
+    const orbit = new Orbit()
+    const canvas = Object.assign(new globalThis.EventTarget(), {
+      clientWidth: 600 * aspect, clientHeight: 600, setPointerCapture() {},
+    })
+    const unbind = orbit.bind(canvas)
+    const emit = (type, clientY) => canvas.dispatchEvent(Object.assign(new globalThis.Event(type),
+      { button: 0, pointerId: 1, clientX: 100, clientY }))
+    orbit.update(camera, aspect, 0, 1 / 60, false)
+    for (const sign of [-1, 1]) {
+      emit('pointerdown', 300)
+      emit('pointermove', 300 + sign * 1200)
+      emit('lostpointercapture', 0)
+      const previous = camera.quaternion.clone()
+      const distance = camera.position.length()
+      for (let i = 1; i <= 480; i++) {
+        orbit.update(camera, aspect, i / 60, 1 / 60, false)
+        assert.ok(previous.angleTo(camera.quaternion) < .4)
+        previous.copy(camera.quaternion)
+        assert.ok(Math.abs(camera.position.length() - distance) < 1e-6)
+        assert.ok(Math.hypot(camera.position.x, camera.position.z) > distance * .01)
+      }
+      assert.ok(sign * camera.position.y > .99 * distance)
+      const x = camera.position.x
+      orbit.update(camera, aspect, 8.02, 1 / 60, false)
+      assert.notEqual(camera.position.x, x)
+    }
+    unbind()
+  }
+})
+
 test('camera eases into bounded zoom, handles touch pinch and releases listeners', () => {
   const camera = new PerspectiveCamera()
   const orbit = new Orbit()

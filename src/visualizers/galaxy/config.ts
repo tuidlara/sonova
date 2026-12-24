@@ -20,7 +20,8 @@ export const galaxy = {
   },
   camera: {
     fov: 36, distance: 13.8, elevation: 0.49, roll: -0.22,
-    minElevation: 0.2, maxElevation: 1.21,
+    // Keep a horizontal component so lookAt never aligns with the up axis.
+    maxElevation: Math.PI / 2 - 0.02,
     minZoom: 0.76, maxZoom: 1.41,
     orbitSpeed: 0.024, dragSpeed: 3.6, damping: 6,
   },

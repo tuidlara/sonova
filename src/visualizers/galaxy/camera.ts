@@ -21,7 +21,7 @@ export class Orbit extends CameraGestures {
 
   protected drag(dx: number, dy: number) {
     this.targetYaw -= dx * settings.dragSpeed
-    this.targetTilt = clamp(this.targetTilt + dy * 2, settings.minElevation, settings.maxElevation)
+    this.targetTilt = clamp(this.targetTilt + dy * 2, -settings.maxElevation, settings.maxElevation)
   }
 
   update(camera: Camera, aspect: number, time: number, dt: number, reduced: boolean, cameraSpeed = 1) {
@@ -34,7 +34,9 @@ export class Orbit extends CameraGestures {
     this.zoom = damp(this.zoom, this.targetZoom, settings.damping, dt)
 
     const portrait = clamp((1.15 - aspect) * 1.4, 0, 1)
-    const elevation = this.tilt + this.drift * Math.sin(time * 0.14) * 0.045 + portrait * 0.13
+    // Fade framing offsets near both poles so neither can push the orbit across one.
+    const headroom = clamp(settings.maxElevation - Math.abs(this.tilt), 0, 1)
+    const elevation = this.tilt + headroom * (this.drift * Math.sin(time * 0.14) * 0.045 + portrait * 0.13)
     const distance = settings.distance * this.zoom * (1 + portrait * 0.26)
     const horizontal = Math.cos(elevation) * distance
     camera.position.set(Math.sin(this.yaw) * horizontal, Math.sin(elevation) * distance,
