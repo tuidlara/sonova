@@ -15,7 +15,7 @@ export class BassOnsets {
   private readonly samples = new Float32Array(size)
   private readonly frame = new Float32Array(size)
   private readonly low = new Float32Array(9)
-  private readonly body = new Float32Array(9)
+  private readonly body = new Float32Array(13)
   private readonly edge = new Float32Array(9)
   private readonly events = Array.from({ length: 4 }, () => ({ time: 0, strength: 0, age: 0 }))
   private written = 0
@@ -127,8 +127,13 @@ export class BassOnsets {
     if (low < .92 * body || low < .85 * edge) return
     const knock = leadingPeak(this.body)
     const snap = leadingPeak(this.edge)
+    // A longer pitch sweep can already fill the punch band 40 ms ago.
+    // Compare against 60 ms only for a strong knock rising out of a bass trough.
+    const reference = Math.min(this.body[5]!, this.body[8]!)
+    const longSweep = this.low[8]! < .15 * low && knock > .5 * low
+    const baseline = longSweep ? Math.min(reference, this.body[12]!) : reference
     const swept = knock > body + .13 * low && knock > .2 * low &&
-      knock > .009 + 1.45 * Math.min(this.body[5]!, this.body[8]!)
+      knock > .009 + 1.45 * baseline
     const struck = snap > .014 + 2 * this.edge[5]! && snap > .22 * low && low > 1.45 * body
     if (!swept && !struck) return
 

@@ -142,6 +142,14 @@ test('manual drag, pinch, wheel, bounded orbit and listener cleanup', () => {
   assert.ok(camera.position.distanceTo(before) > .1)
 })
 
+test('adaptive recovery restores the full drawing buffer on the first step back to 100%', () => {
+  const budget = new RenderBudget(ambient.quality)
+  for (let i = 0; i < 240; i++) budget.observe(1 / 30)
+  assert.equal(budget.scale, .5)
+  for (let i = 0; i < 605; i++) budget.observe(1 / 60)
+  assert.equal(budget.resolution(1280, 720, 1), 1)
+})
+
 test('old brightness-only profiles migrate; named Ambiente presets persist and reset independently', () => {
   let data = JSON.stringify({ version: 1, universes: { Ambiente: { brightness: 67 } } })
   const storage = { getItem: () => data, setItem: (_, v) => { data = v } }

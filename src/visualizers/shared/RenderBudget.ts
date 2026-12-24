@@ -22,7 +22,9 @@ export class RenderBudget {
     const fps = this.frames / this.elapsed
     const { lowFps, highFps, minimum } = this.quality
     const step = fps < lowFps ? -0.2 : fps > highFps ? 0.1 : 0
-    this.scale = clamp(this.scale + step, minimum, 1)
+    // Apply whole percentage steps so recovery reaches exactly 1 before
+    // Three.js floors the drawing buffer dimensions.
+    this.scale = clamp(Math.round((this.scale + step) * 100) / 100, minimum, 1)
     this.elapsed = this.frames = 0
   }
 

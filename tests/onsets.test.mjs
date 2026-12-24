@@ -48,6 +48,23 @@ test('85–250 ms pairs survive overlap and 15/30/60/120 FPS at common sample ra
   }
 })
 
+test('a long punch can lead the sub-bass without retriggering over a sustained bed', () => {
+  // Band envelopes at 5 ms intervals. The punch is already strong 40 ms
+  // before the bass takes over, but quiet 60 ms before it.
+  const punch = [.04, .08, .15, .27, .29, .31, .32, .33, .35, .36, .35, .33, .24]
+  const bass = [.03, .03, .03, .03, .03, .04, .06, .12, .2, .23, .25, .32, .45]
+  for (const bed of [.03, .14]) {
+    const d = new BassOnsets(48000)
+    for (let i = 0; i < 50; i++) d.measure(i * .005, bed, .04, .02)
+    d.discard(.25)
+    for (let i = 0; i < punch.length; i++) {
+      d.measure(.25 + i * .005, Math.max(bed, bass[i]), punch[i], .02)
+    }
+    assert.equal(!!d.take(.31), bed === .03)
+    assert.equal(d.take(.31), undefined)
+  }
+})
+
 test('single kick, short rebound and a roll of alternating strengths', () => {
   assert.equal(scan(pcm(1, t => kick(t - .1))).length, 1)
   assert.equal(scan(pcm(1, t => kick(t - .1) + .65 * kick(t - .14))).length, 1)

@@ -170,17 +170,33 @@ Short 1920×1080 playback samples at full scale on AMD Radeon graphics stayed ne
 - [x] Check all five scenes and rapid switches during playback of *Friday, I’m In Luv* in Chrome. Verify fallback and recovery after simulated WebGL context loss.
 - [x] Verify desktop fullscreen entry and exit, dismissible fullscreen errors and panel layouts in all three languages across desktop and emulated mobile viewports.
 
+### Release review
+
+- [x] Review scene teardown, camera listeners, render targets, textures, geometry and material disposal. Monitor WebGL context loss, draw calls and memory across repeated scene changes.
+- [x] Check pause, seek, MP3 → WAV → MP3 replacement, end of playback and recovery after simulated context loss in Chrome.
+- [x] Remove the unused default depth buffer from the four composited scenes. Chrome reported 0 instead of 24 depth bits on the canvas. Fluid and the internal Tunnel and Pulse targets retained 24 bits.
+- [x] Fix adaptive recovery after throttling Ambiente. The drawing buffer returned to 1280×720 instead of 1279×719.
+- [x] Correct missed long bass sweeps in the shared Tunnel and Pulse detector. Keep the short attack checks and test sustained bass and closely spaced hits.
+- [x] Verify the production build, lint, TypeScript and all 73 tests.
+
+In headless Chrome on AMD Radeon graphics, short 1280×720 playback samples averaged about 60 FPS per scene. Median GPU times ranged from 2.8 to 8.5 ms. Compact tests used a 375×740 touch viewport with DPR 2 and two reported logical processors on the same GPU.
+
+During 50 switches with all 20 official presets and slider edits, Chrome reported 51 contexts created and 50 lost, one canvas at most and no draw calls on detached canvases. After garbage collection on returns to Ambiente, JS heap usage grew from 6.5 to 7.9 MB and backing storage stayed at 4.1 MB. A separate check after 5, 15 and 30 switches found the same live WebGL object counts each time (9 buffers, 5 textures, 3 programs and 4 framebuffers).
+
+Playback reached the end of the 146-second MP3 after the switch test. During three simulated WebGL failures, a lost context remained reachable in the static fallback. Counts returned to baseline on the next scene each time. Longer sessions and physical GPU memory usage remain unverified.
+
+On the local *Friday, I’m In Luv* MP3 the detector went from 3 to 126 events at 48 kHz and from 5 to 127 at 44.1 kHz. Event times matched across 30, 60 and 120 FPS within each sample rate. Counts alone do not establish precision.
+
 ### Remaining polish
 
 - [ ] Review typography and spacing across the rest of the interface.
-- [ ] **High priority — Tunnel and Pulse attack precision.** Verify missed and false attacks against manually marked kicks. The shared 09B detector reported only 3 attacks at 48 kHz and 5 at 44.1 kHz on the local *Friday* MP3. Timestamps were consistent at 30, 60 and 120 FPS within each sample rate. The detector is unchanged. Keep consecutive kicks distinct and avoid retriggering on sustained bass.
+- [ ] **High priority — Tunnel and Pulse attack precision.** Compare missed and false attacks against manually marked kicks on *Friday* and other genres.
 - [ ] Review synchronization and visual fatigue over longer listening sessions across more genres and devices.
-- [ ] Optimize 3D rendering.
-- [ ] Test different audio files and formats.
+- [ ] Profile rendering and adaptive quality on physical mobile devices and lower-end GPUs.
+- [ ] Test additional audio formats beyond MP3 and WAV.
 - [ ] Test responsive layouts.
 - [ ] Handle edge cases and errors.
-- [ ] Remove console errors and warnings.
-- [ ] Verify production build.
+- [ ] Resolve the `THREE.Clock` deprecation warning when supported by React Three Fiber. Version 9.8.2 creates the clock internally.
 - [ ] Prepare deployment.
 
 **Completion criteria:**

@@ -86,7 +86,7 @@ function Fluid({ settings, readLevels, onReady }: Props) {
 
 export default function FluidCanvas({ onFailure, ...props }: Props & { onFailure: () => void }) {
   return (
-    <SceneCanvas antialias fov={fluid.camera.fov} onFailure={onFailure}>
+    <SceneCanvas antialias depth fov={fluid.camera.fov} onFailure={onFailure}>
       <Fluid {...props} />
     </SceneCanvas>
   )
