@@ -61,7 +61,9 @@ function Ambient({ settings, readLevels, onReady }: SceneProps) {
     const aspect = size.width / size.height
     const reduced = state.reduced.matches
     if (input.changed(s)) applySettings(state, s)
-    motion.update(input.sample(readLevels(), s, dt), dt, reduced, s.speed / 100)
+    const bands = input.sample(readLevels(), s, dt, reduced)
+    motion.update(bands, dt, reduced, s.speed / 100 * (1 + .42 * input.intensity))
+    uniforms.uShape.value.setY(s.height / 100 * (1 + .19 * input.intensity))
     state.camera.update(camera, aspect, input.advanceCamera(dt, s), dt, s.autoCamera && !reduced)
 
     if (ready.current) budget.observe(delta)

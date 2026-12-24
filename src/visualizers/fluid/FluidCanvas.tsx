@@ -55,8 +55,11 @@ function Fluid({ settings, readLevels, onReady }: Props) {
     if (input.changed(s)) applySettings(state, s)
     const previous = motion.time
     const levels = readLevels()
-    motion.update(input.sample(levels, s, dt), dt, reduced, s.speed / 100, levels.bass)
-    const phase = input.advanceCamera((motion.time - previous) / (s.speed / 100), s)
+    const bands = input.sample(levels, s, dt, reduced)
+    const speed = s.speed / 100 * (1 + .32 * input.intensity)
+    motion.update(bands, dt, reduced, speed, levels.bass)
+    uniforms.uStyle.value.setX(s.movement / 100 * (1 + .13 * input.intensity))
+    const phase = input.advanceCamera((motion.time - previous) / speed, s)
     state.camera.update(camera, size.width / size.height, phase, dt, reduced || !s.autoCamera)
     uniforms.uAudio.value.set(motion.bass, motion.mid, motion.high, motion.energy)
       .multiplyScalar(reduced ? 0.35 : 1)

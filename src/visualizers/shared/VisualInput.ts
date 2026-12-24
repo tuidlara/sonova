@@ -3,6 +3,7 @@ import type { TakeImpact } from '../../audio/BassOnsets.ts'
 import type { AudioLevels } from '../../audio/audioTypes.ts'
 import type { VisualSettings } from '../../settings/schema.ts'
 import type { VisualStore } from '../../settings/store.ts'
+import { clamp, damp } from './math.ts'
 
 export type SceneProps = {
   settings: VisualStore
@@ -15,6 +16,10 @@ export type SceneProps = {
 export class VisualInput {
   private readonly levels = { bass: 0, mid: 0, high: 0, energy: 0 }
   private readonly average = { ...this.levels }
+  private readonly history = { ...this.levels }
+  private historyAge = 0
+  private lift = 0
+  intensity = 0
   private last?: VisualSettings
   cameraTime = 0
 
@@ -35,7 +40,17 @@ export class VisualInput {
     return level * (1 + amount * change / (.1 + Math.abs(change)))
   }
 
-  sample(input: AudioLevels, s: VisualSettings, dt: number): AudioLevels {
+  // Compare the short envelope with a six-second reference for each band.
+  // Both track raw levels so editing a preset cannot manufacture a crescendo.
+  private rise(band: keyof AudioLevels, weight: number) {
+    const current = this.average[band]
+    const previous = this.history[band] || current
+    const mean = previous + (current - previous) * weight
+    this.history[band] = mean
+    return (current - mean) / (.085 + .24 * mean)
+  }
+
+  sample(input: AudioLevels, s: VisualSettings, dt: number, reduced = false): AudioLevels {
     const weight = 1 - Math.exp(-3 * dt)
     const gain = s.response / 100
     const v = this.levels
@@ -43,6 +58,17 @@ export class VisualInput {
     v.mid = Math.min(1, this.contrast('mid', input.mid, weight, 0.22) * gain * (s.mid / 100))
     v.high = Math.min(1, this.contrast('high', input.high, weight, 0.16) * gain * (s.high / 100))
     v.energy = Math.min(1, this.contrast('energy', input.energy, weight, 0.17) * gain)
+
+    // Seed from the playing mix instead of treating startup silence as a quiet verse.
+    this.historyAge = input.energy > 0 ? Math.min(1, this.historyAge + dt) : 0
+    const slow = this.historyAge < 1 ? 1 : 1 - Math.exp(-dt / 6)
+    const rise = .45 * this.rise('energy', slow)
+      + .3 * this.rise('bass', slow) * s.bass / 100
+      + .18 * this.rise('mid', slow) * s.mid / 100
+      + .07 * this.rise('high', slow) * s.high / 100
+    const target = clamp(rise - .08, 0, 1) * Math.min(1, this.average.energy * 2)
+    this.lift = damp(this.lift, target, target > this.lift ? 1.6 : .85, dt)
+    this.intensity = reduced ? 0 : Math.min(1, this.lift * gain) * Math.min(1, s.movement / 100)
     return v
   }
 

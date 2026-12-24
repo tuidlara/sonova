@@ -92,7 +92,11 @@ export default function Galaxy({ settings, readLevels, onReady }: Props) {
     if (input.changed(s)) applySettings(g, s)
     const previous = motion.time
     const levels = readLevels()
-    motion.update(input.sample(levels, s, dt), dt, reduced, s.speed / 100, s.rotation / 100, levels.bass)
+    const bands = input.sample(levels, s, dt, reduced)
+    const lift = input.intensity
+    motion.update(bands, dt, reduced, s.speed / 100, s.rotation / 100 * (1 + .48 * lift), levels.bass)
+    g.uniforms.uStyle.value.setX(s.movement / 100 * (1 + .45 * lift))
+      .setY(s.expansion / 100 * (1 + .07 * lift * motion.bass))
     const phase = input.advanceCamera((motion.time - previous) / (s.speed / 100), s)
     g.orbit.update(camera, size.width / size.height, phase, dt, reduced || !s.autoCamera, s.cameraSpeed / 100)
 

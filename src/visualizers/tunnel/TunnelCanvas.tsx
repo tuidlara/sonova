@@ -75,7 +75,11 @@ function Tunnel({ settings, readLevels, takeImpact, onReady }: Props) {
     const input = state.input
     if (input.changed(s)) applySettings(state, s)
     const previous = motion.travel
-    motion.update(input.sample(readLevels(), s, dt), dt, reduced, s.speed / 100)
+    const bands = input.sample(readLevels(), s, dt, reduced)
+    const lift = input.intensity
+    motion.update(bands, dt, reduced, s.speed / 100 * (1 + .3 * lift))
+    uniforms.uShape.value.setX(tunnel.curvature * s.curvature / 100 * (1 + .18 * lift))
+    uniforms.uStyle.value.setX(s.movement / 100 * (1 + .22 * lift))
     input.deliver(takeImpact, motion, s, reduced)
     const distance = motion.travel - previous
     const phase = input.advanceCamera(distance < 0 ? distance + period : distance, s)

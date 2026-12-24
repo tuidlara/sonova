@@ -187,6 +187,14 @@ Playback reached the end of the 146-second MP3 after the switch test. During thr
 
 On the local *Friday, I’m In Luv* MP3 the detector went from 3 to 126 events at 48 kHz and from 5 to 127 at 44.1 kHz. Event times matched across 30, 60 and 120 FPS within each sample rate. Counts alone do not establish precision.
 
+### Musical dynamics
+
+- [x] Compare short energy and frequency envelopes with a six-second moving reference. Smooth the additional movement and let it subside on sustained passages.
+- [x] Modulate Galaxy arms and rotation, Fluid deformation and flow, Tunnel speed and curvature, Pulse crystal reach and Ambiente wave height and particle flow. Keep beat detection and lighting unchanged.
+- [x] Check startup, crescendos, sustained levels, sensitivity, reduced motion and all 20 official presets with automated tests. Build, lint, TypeScript and 76 tests passed.
+
+In a 30 Hz replay of the analyzer levels from *Friday, I’m In Luv*, the average additional motion signal with Galaxy Original was below 1% at 73–77 s, 55% at 79–84 s and 4% at 90–96 s. These percentages describe the control signal. Each scene scales movement separately. Short Chrome playback samples at 960×540 measured 58–60 FPS before and about 60 FPS after. A separate calm recording was unavailable.
+
 ### Remaining polish
 
 - [ ] Review typography and spacing across the rest of the interface.
